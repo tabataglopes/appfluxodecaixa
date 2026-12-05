@@ -991,6 +991,14 @@
   .bc-half.projetado .lbl, .bc-half.projetado .sub{ color:var(--on-ok, var(--ink)); }
   .mini-cell:not(.past):not(.negative):not(.empty){ color:var(--on-ok, var(--ink)); }
 
+  /* bandeirinha de pagamento do cartão: desenho próprio (em vez do emoji 🚩, que não muda de cor),
+     branca, com uma sombrinha leve pra aparecer no verde e no vermelho (escolha da Tabata) */
+  .flag-ico{ width:1em; height:1em; display:inline-block; vertical-align:-0.12em; color:#FFFFFF; } /* bandeirinha branca (antes testada em laranja #fdaa2e) */
+  .cal-cell .card-flag{ font-size:17px; top:3px; right:3px; filter:drop-shadow(0 0 1px rgba(0,0,0,0.55)); }
+  @media (max-width:480px){ .cal-cell .card-flag{ font-size:14px; top:2px; right:2px; } }
+  /* na legenda a bandeirinha branca fica num quadradinho verde (igual a um dia), senão some no fundo branco */
+  .cal-legend .flag-ico{ font-size:15px; box-sizing:border-box; padding:2px; border-radius:4px; background:var(--cal-ok-bg); filter:drop-shadow(0 0 0.5px rgba(0,0,0,0.4)); }
+
   /* toast */
   .toast{
     position:fixed; bottom:calc(96px + env(safe-area-inset-bottom, 0px)); left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg);
@@ -1087,7 +1095,7 @@
         <span class="leg-item"><i class="swatch ok"></i> saldo positivo</span>
         <span class="leg-item"><i class="swatch negative"></i> fica sem dinheiro</span>
         <span class="leg-item"><i class="swatch past"></i> dia passado</span>
-        <span class="leg-item">🚩 pagamento do cartão</span>
+        <span class="leg-item"><svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5a1 1 0 0 1 1 1V4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6v8.5a1 1 0 1 1-2 0v-18a1 1 0 0 1 1-1z" fill="currentColor"/></svg> pagamento do cartão</span>
         <span class="leg-item"><i class="swatch card-purchase"></i> compra com cartão</span>
       </div>
       <div style="margin-top:14px;">
@@ -1473,7 +1481,7 @@
            perguntar frequência/início separados de novo -->
       <div class="field" id="oneComprasQtdParcelasField" hidden>
         <label for="oneComprasQtdParcelas">Quantas parcelas</label>
-        <input type="number" min="2" max="60" id="oneComprasQtdParcelas" class="mono" placeholder="Ex.: 10">
+        <input type="number" min="2" id="oneComprasQtdParcelas" class="mono" placeholder="Ex.: 10">
       </div>
 
       <div class="field" id="oneDataField">
@@ -1538,7 +1546,7 @@
         <div class="row2">
           <div class="field">
             <label for="oneParcQtd">Em quantas parcelas</label>
-            <input type="number" min="1" max="60" id="oneParcQtd" class="mono" placeholder="Ex.: 10">
+            <input type="number" min="1" id="oneParcQtd" class="mono" placeholder="Ex.: 10">
           </div>
           <div class="field">
             <label for="oneParcFreq">Frequência</label>
@@ -1924,7 +1932,7 @@
         </div>
         <div class="field">
           <label for="parceladoQtd">Em quantas parcelas</label>
-          <input type="number" min="1" max="60" id="parceladoQtd" class="mono" placeholder="Ex.: 10" required>
+          <input type="number" min="1" id="parceladoQtd" class="mono" placeholder="Ex.: 10" required>
         </div>
       </div>
       <div class="row2">
@@ -1994,7 +2002,7 @@
         </div>
         <div class="field">
           <label for="dividaQtd">Em quantas parcelas</label>
-          <input type="number" min="1" max="60" id="dividaQtd" class="mono" placeholder="Ex.: 10" required>
+          <input type="number" min="1" id="dividaQtd" class="mono" placeholder="Ex.: 10" required>
         </div>
       </div>
       <div class="row2">
@@ -3354,11 +3362,14 @@
       }
       cell.appendChild(numEl);
 
-      if (faturaPendenteHoje){
+      // bandeirinha: sempre no dia de pagamento de cada cartão, mesmo com a fatura zerada (pedido da
+      // Tabata) — e também em qualquer dia com fatura pendente, como antes
+      const cartoesPagamDia = state.cartoes.filter(c => Math.min(c.diaPagamento, dim) === day);
+      if (faturaPendenteHoje || cartoesPagamDia.length){
         const flag = document.createElement('span');
         flag.className = 'card-flag';
-        flag.textContent = '🚩';
-        flag.title = 'Pagar cartão';
+        flag.innerHTML = '<svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5a1 1 0 0 1 1 1V4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6v8.5a1 1 0 1 1-2 0v-18a1 1 0 0 1 1-1z" fill="currentColor"/></svg>';
+        flag.title = cartoesPagamDia.length ? 'Dia de pagamento: ' + cartoesPagamDia.map(c => c.nome).join(', ') : 'Pagar cartão';
         cell.appendChild(flag);
       }
 

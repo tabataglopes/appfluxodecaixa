@@ -1088,6 +1088,30 @@
   .av-box .av-ico{ position:absolute; right:6px; top:6px; width:28px; height:28px; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3)); }
   @media (min-width:700px){ .aviso-dia .av-nums{ max-width:640px; } }
 
+  /* página "Entradas e saídas do mês": entradas e saídas lado a lado, em 2 colunas (pedido da
+     Tabata). No celular cada linha fica empilhada: nome e data em cima, valor e botões embaixo. */
+  .es-cols{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:start; }
+  .es-cols .card{ padding:14px; min-width:0; }
+  .es-cols .card h2{ font-size:16px; margin-bottom:6px; }
+  #esCardEntradas h2{ color:var(--income); }
+  #esCardSaidas h2{ color:var(--expense); }
+  @media (max-width:700px){
+    .es-cols{ gap:8px; }
+    .es-cols .card{ padding:10px; }
+    .es-cols .txn-row{ flex-wrap:wrap; gap:4px 6px; }
+    .es-cols .txn-row .txn-desc{ flex:1 0 100%; }
+    .es-cols .txn-row .txn-desc .name{ white-space:normal; font-size:13px; }
+    .es-cols .txn-row > div:last-child{ flex:1 0 100%; display:flex; align-items:center; gap:3px; flex-wrap:nowrap; min-width:0; }
+    .es-cols .txn-amt{ font-size:11.5px; margin-right:auto; letter-spacing:-0.02em; }
+    .es-cols .icon-btn{ width:22px; height:22px; flex-shrink:0; font-size:11px; }
+  }
+
+  .fatura-acoes{ display:flex; gap:5px; flex-shrink:0; margin-left:8px; }
+  .fatura-acoes .icon-btn{ width:26px; height:26px; }
+  .fatura-acoes .icon-btn:hover{ border-color:var(--accent); color:var(--accent); }
+  .fatura-acoes .icon-btn[aria-label="Apagar"]:hover{ border-color:var(--expense); color:var(--expense); }
+  .fatura-row .amt{ margin-left:auto; }
+
   /* toast */
   .toast{
     position:fixed; bottom:calc(96px + env(safe-area-inset-bottom, 0px)); left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg);
@@ -1277,13 +1301,15 @@
         </div>
       </div>
     <!-- listas completas do mês direto na página (pedido da Tabata: sem pop-up) -->
-    <div class="card" id="esCardEntradas">
-      <h2>Entradas do mês</h2>
-      <div id="esListaEntradas"></div>
-    </div>
-    <div class="card" id="esCardSaidas">
-      <h2>Saídas do mês</h2>
-      <div id="esListaSaidas"></div>
+    <div class="es-cols">
+      <div class="card" id="esCardEntradas">
+        <h2>Entradas</h2>
+        <div id="esListaEntradas"></div>
+      </div>
+      <div class="card" id="esCardSaidas">
+        <h2>Saídas</h2>
+        <div id="esListaSaidas"></div>
+      </div>
     </div>
 
   </div>
@@ -3539,6 +3565,7 @@
         row.appendChild(desc);
         const amt = document.createElement('div'); amt.className = 'amt'; amt.textContent = fmtBRL(it.valor);
         row.appendChild(amt);
+        row.appendChild(buildCompraCartaoAcoes(it));
         itemsWrap.appendChild(row);
       }
     }
@@ -3548,9 +3575,11 @@
 
   // popup de detalhe de um cartão: mostra o ciclo atual (o que vai fechar/ser cobrado em breve) e o
   // próximo ciclo (o que já foi gasto mas só vai virar fatura depois), cada um com sua lista de compras
+  let cartaoCicloAbertoId = null;
   function openCartaoCicloModal(cardId){
     const card = getCardById(cardId);
     if (!card) return;
+    cartaoCicloAbertoId = cardId;
     const w = cardCycleWindows(card);
 
     $('#cartaoCicloTitle').textContent = card.nome;
@@ -4704,6 +4733,9 @@
     // se o pop-up "Saídas/Entradas do mês" estiver aberto, atualiza a lista dele também — assim
     // editar ou apagar um item de dentro dele reflete na hora, sem precisar fechar e abrir de novo
     if (!$('#overlayMesDetalhe').hidden) openMesDetalheModal(mesDetalheTipoAtual);
+    // pop-ups do cartão abertos: atualiza a lista (ex.: depois de apagar uma compra pelo lixinho)
+    if (!$('#overlayCartaoCiclo').hidden && cartaoCicloAbertoId){ if (getCardById(cartaoCicloAbertoId)) openCartaoCicloModal(cartaoCicloAbertoId); else closeOverlay('#overlayCartaoCiclo'); }
+    if (refreshFaturaAposApagar){ refreshFaturaAposApagar = false; if (!$('#overlayFaturaDetalhe').hidden && faturaDetAberta && getCardById(faturaDetAberta.cardId)) refreshFaturaDetalheLista(); }
     if (!anyOverlayOpen()) showFaturaPendingPromptIfAny();
   }
 
@@ -5669,11 +5701,47 @@
 
   // lista, com descrição e data, cada compra (avulsa ou recorrente) lançada nesse cartão dentro do
   // período do ciclo — é o que dá pra pessoa ver exatamente o que compõe o total da fatura
+  // lapizinho (editar) e lixinho (apagar) em cada compra lançada no cartão, dentro do detalhe da
+  // fatura e do detalhe dos ciclos do cartão (pedido da Tabata: antes não dava pra corrigir nem apagar
+  // por ali). Editar fecha o pop-up do cartão e abre o mesmo formulário de quando a compra foi lançada.
+  let refreshFaturaAposApagar = false;
+  function buildCompraCartaoAcoes(it){
+    const box = document.createElement('div');
+    box.className = 'fatura-acoes';
+    if (!it.one && !it.rec) return box;
+    const edit = document.createElement('button');
+    edit.type = 'button'; edit.className = 'icon-btn'; edit.title = 'Editar'; edit.setAttribute('aria-label', 'Editar');
+    edit.textContent = '✎';
+    edit.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeOverlay('#overlayFaturaDetalhe');
+      closeOverlay('#overlayCartaoCiclo');
+      if (it.one) openOneModal(it.one.data, it.one);
+      else {
+        const rec = it.rec;
+        if (rec.kind === 'parcelado'){ if (rec.isDivida) openDividaModal(rec); else openParceladoModal(rec); }
+        else if (rec.kind === 'assinatura') openAssinModal(rec);
+        else openRecurModal(rec);
+      }
+    });
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'icon-btn'; del.title = 'Apagar'; del.setAttribute('aria-label', 'Apagar');
+    del.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+    del.addEventListener('click', (e) => {
+      e.stopPropagation();
+      refreshFaturaAposApagar = true;
+      if (it.one) removeOneTime(it.one.id, it.one.desc);
+      else removeRecurrente(it.rec.id, it.rec.desc, true);
+    });
+    box.appendChild(edit); box.appendChild(del);
+    return box;
+  }
+
   function faturaPurchaseItems(card, cycleStart, cycleEnd){
     const items = [];
     for (const t of state.oneTime){
       if (t.formaPagamento === card.id && t.data >= cycleStart && t.data <= cycleEnd){
-        items.push({ desc: t.desc, data: t.data, valor: t.valor, meta: 'lançamento único' });
+        items.push({ desc: t.desc, data: t.data, valor: t.valor, meta: 'lançamento único', one: t });
       }
     }
     for (const r of state.recorrentes){
@@ -5697,7 +5765,7 @@
         } else {
           meta = 'conta fixa';
         }
-        items.push({ desc: o.desc, data: o.data, valor: o.valor, meta });
+        items.push({ desc: o.desc, data: o.data, valor: o.valor, meta, rec: r });
       }
     }
     items.sort((a,b) => a.data.localeCompare(b.data));
@@ -5708,9 +5776,12 @@
   // o quanto veio de fatura anterior não paga, e o total — aberto ao clicar na linha "Fatura {cartão}"
   // pop-up único da fatura: registrar se pagou (ou não) em cima, e embaixo a lista de compras que
   // compõem o total, só pra consulta — tudo no mesmo lugar, sem precisar navegar entre dois pop-ups
+  let faturaDetAberta = null;
+  function refreshFaturaDetalheLista(){ openFaturaDetalheModal(faturaDetAberta.cardId, faturaDetAberta.cycleEnd); }
   function openFaturaDetalheModal(cardId, cycleEnd){
     const card = getCardById(cardId);
     if (!card) return;
+    faturaDetAberta = { cardId, cycleEnd };
     // toda vez que o popup é reaberto "do zero" (clicando na fatura), começa sem nenhum pagamento
     // em modo de edição ou de confirmação de exclusão — evita mostrar um estado de uma visita anterior
     editingPagamentoId = null;
@@ -5800,6 +5871,7 @@
         row.appendChild(desc);
         const amt = document.createElement('div'); amt.className = 'amt'; amt.textContent = fmtBRL(it.valor);
         row.appendChild(amt);
+        row.appendChild(buildCompraCartaoAcoes(it));
         wrap.appendChild(row);
       }
     }

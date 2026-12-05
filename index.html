@@ -124,6 +124,9 @@
   }
 
   *{ box-sizing:border-box; }
+  /* garante que qualquer elemento com o atributo "hidden" some de verdade, mesmo que a classe dele
+     defina display:flex/grid (ex.: os campos de limite/juros do cartão, que saíram do app) */
+  [hidden]{ display:none !important; }
   html,body{ margin:0; padding:0; }
   body{
     background:var(--bg);

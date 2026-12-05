@@ -1072,12 +1072,13 @@
      os dois quadradinhos de saldo com o fundo e o ícone do clima de cada um. Aparece nos dois
      estilos (Clássico e Clima). ---------- */
   .tile.balance-combo{ display:none !important; }
+  /* celular: um cartão embaixo do outro (pedido da Tabata); a partir de 700px: lado a lado */
   .aviso-dia{
-    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; min-width:0;
+    display:grid; grid-template-columns:minmax(0,1fr); gap:10px; min-width:0;
   }
   .aviso-dia[hidden]{ display:none; }
   .av-card{
-    position:relative; border-radius:16px; padding:12px 11px; min-height:250px; min-width:0;
+    position:relative; border-radius:16px; padding:14px; min-height:200px; min-width:0;
     display:flex; flex-direction:column; color:#fff; overflow:hidden; box-shadow:var(--shadow);
     background:#5d7088 center / cover no-repeat;
   }
@@ -1086,14 +1087,14 @@
   .av-card > *{ position:relative; }
   .av-card .av-dia, .av-card .av-tt, .av-card .av-sub, .av-card .av-l{ text-shadow:0 1px 3px rgba(0,0,0,.55); }
   .av-card .av-dia{ font-size:11.5px; }
-  .av-card .av-tt{ font-family:"Fraunces", Georgia, serif; font-weight:700; font-size:16px; line-height:1.18; margin:0 0 5px; }
-  .av-card .av-sub{ font-size:12px; line-height:1.35; }
+  .av-card .av-tt{ font-family:"Fraunces", Georgia, serif; font-weight:700; font-size:20px; line-height:1.18; margin:0 0 5px; }
+  .av-card .av-sub{ font-size:13.5px; line-height:1.35; }
   .av-card .av-mid{ flex:1; display:flex; flex-direction:column; justify-content:center; margin-top:10px; min-width:0; }
   .av-card .av-l{ font-size:11.5px; line-height:1.25; text-align:center; margin-bottom:5px; }
   .av-card .av-v{
     background:rgba(255,255,255,.94); border-radius:12px; padding:8px 6px; text-align:center;
     box-shadow:0 2px 8px rgba(0,0,0,.18);
-    font-family:"Public Sans", system-ui, sans-serif; font-weight:700; font-size:27px; letter-spacing:-.5px; line-height:1.15;
+    font-family:"Public Sans", system-ui, sans-serif; font-weight:700; font-size:32px; letter-spacing:-.5px; line-height:1.15;
     color:#1E7A2F; white-space:nowrap; overflow:hidden;
   }
   .av-card .av-v small{ font-size:.52em; font-weight:700; margin-right:3px; letter-spacing:0; }
@@ -1106,7 +1107,7 @@
   .av-card.bg-chuva{ background-image:url("ceu-chuvoso.jpg"); }
   .av-card.bg-tem{ background-image:url("ceu-tempestade.jpg"); }
   @media (min-width:700px){
-    .aviso-dia{ gap:12px; }
+    .aviso-dia{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
     .av-card{ padding:16px; min-height:260px; }
     .av-card .av-v{ font-size:32px; }
     .av-card .av-dia{ font-size:12.5px; }

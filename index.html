@@ -234,6 +234,7 @@
   .swatch.out{ background:var(--expense); border-radius:50%; }
   .swatch.ok{ background:var(--cal-ok-bg); border:1px solid var(--border); }
   .swatch.negative{ background:var(--cal-negative-bg); border:1px solid var(--border); }
+  .swatch.alerta{ background:#F2C94C; border:1px solid var(--border); }
   .swatch.past{ background:var(--surface-2); border:1px solid var(--border); }
   .swatch.card-purchase{ background:#fdaa2e; border-radius:50%; }
 
@@ -439,6 +440,7 @@
     color:var(--ink); cursor:pointer;
   }
   .mini-cell.negative{ background:var(--cal-negative-bg); }
+  .mini-cell.ok.nub{ background:#F2C94C; }
   .mini-cell.past{ background:var(--surface-2); opacity:0.75; }
   .mini-cell.empty{ background:transparent; cursor:default; }
   .mini-cell.today{ box-shadow:inset 0 0 0 1.5px var(--accent); }
@@ -465,6 +467,7 @@
     }
     .mini-cell.ok .day-chip{ background:var(--cal-ok-bg); }
     .mini-cell.negative .day-chip{ background:var(--cal-negative-bg); }
+    .mini-cell.ok.nub .day-chip{ background:#F2C94C; }
     .mini-cell.past .day-chip{ background:none; }
     .mini-cell.past{ opacity:0.5; }
     .mini-cell.today .day-chip{ box-shadow:inset 0 0 0 1.5px var(--accent); }
@@ -495,6 +498,8 @@
     overflow:hidden; transition:border-color .12s ease, background .12s ease;
   }
   .cal-cell.negative{ background:var(--cal-negative-bg); }
+  /* estilo Clássico: dia com saldo abaixo do valor de alerta (o "nublado" do estilo Clima) fica amarelo (pedido da Tabata, 05/12/2026) */
+  .cal-cell.ok.nub{ background:#F2C94C; }
   .cal-cell.past{ background:var(--surface-2); }
   .cal-cell:hover{ border-color:var(--accent); }
   .cal-cell.empty{ background:transparent; border-color:transparent; cursor:default; }
@@ -1092,6 +1097,8 @@
     color:#1E7A2F; white-space:nowrap; overflow:hidden;
   }
   .av-card .av-v small{ font-size:.52em; font-weight:700; margin-right:3px; letter-spacing:0; }
+  /* ícone do clima à direita do valor (sol, nuvem, nuvem com chuva, nuvem com raio) */
+  .av-card .av-v .av-wx{ width:1em; height:1em; margin-left:6px; vertical-align:-0.14em; filter:drop-shadow(0 1px 1px rgba(0,0,0,.18)); }
   .av-card .av-v.neg{ color:#c20a0a; }
   .av-card.bg-sol{ background-image:url("ceu-sol.jpg"); }
   .av-card.bg-nub{ background-image:url("ceu-nublado.jpg"); }
@@ -1260,6 +1267,7 @@
       <div class="cal-grid" id="calGrid"></div>
       <div class="cal-legend" style="margin-top:14px; margin-bottom:0;">
         <span class="leg-item leg-classico"><i class="swatch ok"></i> saldo positivo</span>
+        <span class="leg-item leg-classico"><i class="swatch alerta"></i> menos de <span class="lim-val">R$ 100</span></span>
         <span class="leg-item leg-classico"><i class="swatch negative"></i> fica sem dinheiro</span>
         <span class="leg-item leg-clima"><i class="swatch sky"></i><svg class="leg-wx"><use href="#wx-sun"/></svg> sol: tem saldo</span>
         <span class="leg-item leg-clima"><i class="swatch over"></i><svg class="leg-wx"><use href="#wx-cloud"/></svg> nublado: menos de <span class="lim-val">R$ 100</span></span>
@@ -1296,6 +1304,7 @@
     </div>
     <div class="cal-legend">
       <span class="leg-item leg-classico"><i class="swatch ok"></i> saldo positivo</span>
+        <span class="leg-item leg-classico"><i class="swatch alerta"></i> menos de <span class="lim-val">R$ 100</span></span>
       <span class="leg-item leg-classico"><i class="swatch negative"></i> fica sem dinheiro</span>
       <span class="leg-item leg-clima"><i class="swatch sky"></i> sol: tem saldo</span>
       <span class="leg-item leg-clima"><i class="swatch over"></i> nublado: menos de <span class="lim-val">R$ 100</span></span>
@@ -3388,7 +3397,9 @@
     const v = $(valSel);
     // saldo grande no meio: "R$" menor que o número; negativo com "−" na frente
     const num = fmtBRL(Math.abs(valor)).replace(/^R\$\s*/, '');
-    v.innerHTML = (valor < 0 ? '−&nbsp;' : '') + '<small>R$</small>' + num;
+    const WX = { sol:'wx-sun', nub:'wx-cloud-dark', sen:'wx-mix', chuva:'wx-rain', tem:'wx-storm' }; // nuvem cinza: a branca some na etiqueta branca
+    v.innerHTML = (valor < 0 ? '−&nbsp;' : '') + '<small>R$</small>' + num +
+      `<svg class="av-wx" aria-hidden="true"><use href="#${WX[bg] || 'wx-sun'}"/></svg>`;
     v.classList.toggle('neg', valor < 0);
     // valor muito grande (ex.: R$ 12.345,67): diminui a letra até caber no cartão (mínimo 14px)
     v.style.fontSize = '';
@@ -3429,26 +3440,31 @@
     const limite = getLimiteAlerta();
 
     // cartão de HOJE
+    // dia de chuva = dia com algum pagamento: fatura do cartão ou conta recorrente (regra da Tabata).
+    // gasto avulso não é chuva.
     let titulo, texto, bgHoje;
     if (saldoHoje < 0){
       titulo = 'Alerta! tempestade à frente'; bgHoje = 'tem';
       texto = `Seu saldo vai entrar no negativo em ${fmtBRL(-saldoHoje)} hoje.`;
-    } else if (entra > 0 && sai > 0){
-      titulo = 'Sol entre nuvens'; bgHoje = 'sen';
-      texto = `Entra ${fmtBRL(entra)}, mas ${faturas.length ? 'sai' : 'saem'} ${fmtBRL(sai)}${faturas.length ? ' de fatura' : ''}.`;
     } else if (faturas.length){
       titulo = 'Atenção: pancadas de fatura'; bgHoje = 'chuva';
-      if (faturas.length === 1) texto = faturasCartao.length ? `A ${nomesFat[0]} cai hoje.` : `A conta "${nomesFat[0]}" cai hoje.`;
-      else texto = `Hoje caem: ${nomesFat.join(', ')}.`;
+      let oQue;
+      if (faturas.length === 1) oQue = faturasCartao.length ? `a ${nomesFat[0]}` : `a conta "${nomesFat[0]}"`;
+      else oQue = nomesFat.join(', ');
+      if (entra > 0) texto = `Hoje entra ${fmtBRL(entra)}, mas ${faturas.length === 1 ? 'cai' : 'caem'} ${oQue}.`;
+      else texto = faturas.length === 1 ? `${oQue.charAt(0).toUpperCase() + oQue.slice(1)} cai hoje.` : `Hoje caem: ${oQue}.`;
+    } else if (entra > 0 && sai > 0){
+      titulo = 'Sol entre nuvens'; bgHoje = 'sen';
+      texto = `Entra ${fmtBRL(entra)}, mas saem ${fmtBRL(sai)}.`;
     } else if (entra > 0){
       titulo = 'Sol e saldo em conta'; bgHoje = 'sol';
       texto = `Hoje entra ${fmtBRL(entra)}.`;
-    } else if (sai > 0){
-      titulo = 'Pancadas de chuva'; bgHoje = 'chuva';
-      texto = `Hoje saem ${fmtBRL(sai)}.`;
     } else if (saldoHoje < limite){
       titulo = 'Nublado: cautela com os gastos'; bgHoje = 'nub';
-      texto = `Saldo abaixo de ${fmtBRL(limite)} hoje.`;
+      texto = sai > 0 ? `Hoje saem ${fmtBRL(sai)} e o saldo fica abaixo de ${fmtBRL(limite)}.` : `Saldo abaixo de ${fmtBRL(limite)} hoje.`;
+    } else if (sai > 0){
+      titulo = 'Sol e saldo em conta'; bgHoje = 'sol';
+      texto = `Hoje saem ${fmtBRL(sai)}.`;
     } else {
       titulo = 'Sol e saldo em conta'; bgHoje = 'sol';
       texto = 'Nenhuma entrada ou saída hoje.';

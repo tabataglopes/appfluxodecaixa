@@ -86,7 +86,7 @@
       --tile-balance-bg:#F3F5EF;
       --atual-text-color:#000000;
       --proj-val-pos:#000000;
-      --proj-val-neg:#F3F5EF; /* valor negativo da projeção no escuro: tom claro; antes: #a90909 */
+      --proj-val-neg:#F3F5EF; /* valor negativo da projeção no escuro: tom claro; antes: #a90909 */ --proj-neg-text:#F3F5EF;
       --bc-bar-neg:#f70909; --update-card-bg:#4A0A0A; /* botão "Atualizar cartão" no escuro; antes: #F28D82 */
       --atual-val-neg:#c20a0a;
       --atual-val-pos:#41961d;
@@ -116,7 +116,7 @@
     --tile-balance-bg:#F3F5EF;
     --atual-text-color:#000000;
     --proj-val-pos:#000000;
-    --proj-val-neg:#F3F5EF; /* valor negativo da projeção no escuro: tom claro; antes: #a90909 */
+    --proj-val-neg:#F3F5EF; /* valor negativo da projeção no escuro: tom claro; antes: #a90909 */ --proj-neg-text:#F3F5EF;
     --bc-bar-neg:#f70909; --update-card-bg:#4A0A0A; /* botão "Atualizar cartão" no escuro; antes: #F28D82 */
     --atual-val-neg:#c20a0a;
     --atual-val-pos:#41961d;
@@ -989,6 +989,8 @@
   .cal-cell.today:not(.past):not(.negative) .daynum{ color:var(--on-ok, var(--ink)); }
   .cal-cell:not(.past):not(.negative):not(.empty) .pill.in{ color:var(--on-ok-in, var(--cal-dot-in, var(--income))); }
   .bc-half.projetado .lbl, .bc-half.projetado .sub{ color:var(--on-ok, var(--ink)); }
+  /* modo escuro: quando a projeção fica negativa (fundo laranja), o texto também fica no tom claro */
+  .bc-half.projetado.neg .lbl, .bc-half.projetado.neg .sub{ color:var(--proj-neg-text, var(--on-ok, var(--ink))); }
   .mini-cell:not(.past):not(.negative):not(.empty){ color:var(--on-ok, var(--ink)); }
 
   /* toast */

@@ -1112,6 +1112,41 @@
   .fatura-acoes .icon-btn[aria-label="Apagar"]:hover{ border-color:var(--expense); color:var(--expense); }
   .fatura-row .amt{ margin-left:auto; }
 
+
+  /* ---------- fundo do quadrão do aviso conforme o clima do dia (aprovados pela Tabata):
+     sol = céu azul com o sol brilhando no canto; nublado = céu encoberto; tempestade = foto de
+     raios (arquivo ceu-tempestade.jpg, que vai junto do index.html). Os outros avisos ficam com o
+     fundo branco neutro. Os quadradinhos de saldo não mudam. ---------- */
+  .aviso-dia.av-sol, .aviso-dia.av-tem{ color:#fff; }
+  .aviso-dia.av-sol .av-dia, .aviso-dia.av-sol .av-sub,
+  .aviso-dia.av-tem .av-dia, .aviso-dia.av-tem .av-sub{ color:#fff; }
+  .aviso-dia.av-sol .av-dia, .aviso-dia.av-sol .av-tt, .aviso-dia.av-sol .av-sub{ text-shadow:0 1px 3px rgba(0,40,90,.45); }
+  .aviso-dia.av-tem .av-dia, .aviso-dia.av-tem .av-tt, .aviso-dia.av-tem .av-sub{ text-shadow:0 1px 3px rgba(0,0,0,.8); }
+  .aviso-dia.av-sol .av-big, .aviso-dia.av-tem .av-big{ display:none; }
+  .aviso-dia.av-sol .av-tt, .aviso-dia.av-sol .av-sub, .aviso-dia.av-tem .av-tt, .aviso-dia.av-tem .av-sub{ padding-right:0; }
+  .aviso-dia.av-sol .av-box, .aviso-dia.av-nub .av-box.sky{ border:1px solid rgba(255,255,255,.85); box-shadow:0 2px 8px rgba(0,40,90,.14); }
+  .aviso-dia.av-sol{ border-color:#5aa6e6; background:
+    radial-gradient(circle at 93% 2%,rgba(255,255,255,1) 0,rgba(255,255,255,.95) 4%,rgba(255,255,255,.55) 11%,rgba(255,255,255,0) 30%),
+    repeating-conic-gradient(from 200deg at 93% 2%,rgba(255,255,255,0) 0deg 9deg,rgba(255,255,255,.10) 9deg 10deg,rgba(255,255,255,0) 10deg 19deg),
+    radial-gradient(circle at 63% 26%,rgba(255,255,255,.28) 0,rgba(255,255,255,.18) 5%,rgba(255,255,255,0) 6.5%),
+    radial-gradient(circle at 72% 14%,rgba(255,255,255,.22) 0,rgba(255,255,255,0) 4%),
+    radial-gradient(circle at 51% 46%,rgba(255,255,255,.2) 0,rgba(255,255,255,0) 3%),
+    linear-gradient(160deg,#1565C0 0%,#1E7FD6 40%,#3D98E3 70%,#7CC0F0 100%); }
+  .aviso-dia.av-nub{ background:
+    radial-gradient(ellipse 38% 26% at 18% 28%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 30% 22% at 42% 18%,rgba(240,243,248,.6),rgba(240,243,248,0) 70%),
+    radial-gradient(ellipse 45% 30% at 78% 22%,rgba(120,134,158,.55),rgba(120,134,158,0) 72%),
+    radial-gradient(ellipse 55% 25% at 60% 48%,rgba(140,153,175,.45),rgba(140,153,175,0) 70%),
+    radial-gradient(ellipse 40% 25% at 25% 70%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 50% 28% at 85% 85%,rgba(235,239,245,.7),rgba(235,239,245,0) 70%),
+    radial-gradient(ellipse 35% 20% at 50% 92%,rgba(150,162,182,.4),rgba(150,162,182,0) 70%),
+    linear-gradient(175deg,#C5CCD8 0%,#A9B3C4 45%,#B8C0CE 75%,#D3D9E2 100%); }
+  .aviso-dia.av-nub .av-big{ filter:drop-shadow(0 1px 3px rgba(40,55,80,.45)); }
+  .aviso-dia.av-tem{ border-color:#111; background:
+    linear-gradient(90deg,rgba(10,14,24,.72) 0%,rgba(10,14,24,.45) 55%,rgba(10,14,24,.05) 100%),
+    url("ceu-tempestade.jpg") 55% 80% / 130% auto no-repeat, #1a1f2b; }
+  @media (min-width:700px){ .aviso-dia.av-tem{ background-size:auto, cover, auto; background-position:0 0, 60% 75%, 0 0; } }
+
   /* toast */
   .toast{
     position:fixed; bottom:calc(96px + env(safe-area-inset-bottom, 0px)); left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg);
@@ -3421,7 +3456,12 @@
       while (tEl.scrollWidth > tEl.clientWidth + 1 && fs > 14){ fs -= 1; tEl.style.fontSize = fs + 'px'; }
     });
     $('#avTexto').textContent = texto;
-    $('#avIcone').querySelector('use').setAttribute('href', '#' + icone);
+    $('#avIcone').querySelector('use').setAttribute('href', '#' + (icone === 'wx-cloud-dark' ? 'wx-cloud' : icone));
+    // fundo do quadrão conforme o clima: sol, nublado ou tempestade (os outros ficam neutros)
+    el.classList.remove('av-sol', 'av-nub', 'av-tem');
+    if (titulo === 'Sol e saldo em conta') el.classList.add('av-sol');
+    else if (icone === 'wx-cloud-dark') el.classList.add('av-nub');
+    else if (icone === 'wx-storm') el.classList.add('av-tem');
 
     const wxHoje = faturas.length ? 'wx-rain' : (saldoHoje < getLimiteAlerta() ? 'wx-cloud' : 'wx-sun');
     setAvBox('#avBoxHoje', '#avHoje', saldoHoje, wxHoje);

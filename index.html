@@ -43,8 +43,22 @@
     --expense-soft:#FBE7E4;
     --warn:#A9791F;
     --warn-soft:#F6ECD4;
-    --cal-ok-bg:#b7e1cd;
-    --cal-negative-bg:#ffd4a8;
+    /* verde dos dias com saldo positivo / "Saldo até o fim do mês" — o mesmo nos dois temas agora.
+       Os dois verdes já testados, caso queira trocar:
+         #5bac68 = verde mais forte (era o do modo escuro) — EM USO
+         #b7e1cd = verde claro (era o do modo claro) */
+    --cal-ok-bg:#5bac68;
+    --on-ok:#1B241D; --on-ok-in:#0B4A2C;
+    --proj-val-pos:#1B241D;
+    /* vermelhos: desde 05/12/2026 o modo claro usa os mesmos vermelhos do modo escuro.
+       Códigos ANTIGOS do modo claro, caso queira voltar: fundo dos dias sem dinheiro #ffd4a8;
+       valores negativos, barrinhas, bolinhas de saída e botão "Atualizar cartão" #B7453C */
+    --cal-negative-bg:#d96c43;
+    --cal-dot-out:#a90909;
+    --proj-val-neg:#a90909;
+    --bc-bar-neg:#f70909;
+    --atual-val-neg:#c20a0a;
+    --update-card-bg:#F28D82;
     --tile-balance-bg:#ffff89;
     --shadow: 0 1px 2px rgba(27,36,29,0.06), 0 8px 24px rgba(27,36,29,0.06);
   }
@@ -65,7 +79,7 @@
       --expense-soft:#3B201D;
       --warn:#E4BC6C;
       --warn-soft:#3C2F15;
-      --cal-ok-bg:#5bac68;
+      --cal-ok-bg:#5bac68; /* mesmo verde do modo claro (ver os dois códigos no :root lá em cima: #5bac68 em uso, #b7e1cd alternativa) */ --on-ok:#1B241D; --on-ok-in:#0B4A2C;
       --cal-negative-bg:#d96c43;
       --cal-dot-in:#55e418;
       --cal-dot-out:#a90909;
@@ -95,7 +109,7 @@
     --expense-soft:#3B201D;
     --warn:#E4BC6C;
     --warn-soft:#3C2F15;
-    --cal-ok-bg:#5bac68;
+    --cal-ok-bg:#5bac68; /* mesmo verde do modo claro (ver os dois códigos no :root lá em cima: #5bac68 em uso, #b7e1cd alternativa) */ --on-ok:#1B241D; --on-ok-in:#0B4A2C;
     --cal-negative-bg:#d96c43;
     --cal-dot-in:#55e418;
     --cal-dot-out:#a90909;
@@ -121,7 +135,7 @@
     padding-inline:20px;
     /* quando instalado como PWA (tela cheia, sem barra do navegador), soma a área "segura" do
        aparelho (notch/entalhe do iPhone, barra de gestos) pra nada ficar escondido atrás dela */
-    padding-block:calc(24px + env(safe-area-inset-top, 0px)) calc(48px + env(safe-area-inset-bottom, 0px));
+    padding-block:calc(24px + env(safe-area-inset-top, 0px)) calc(112px + env(safe-area-inset-bottom, 0px));
   }
   h1,h2,h3{ font-family:"Fraunces", Georgia, serif; font-weight:600; margin:0; text-wrap:balance; }
   .mono{ font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, monospace; font-variant-numeric:tabular-nums; }
@@ -159,6 +173,26 @@
   .theme-seg-btn + .theme-seg-btn{ border-left:1px solid var(--border); }
   .theme-seg-btn:hover{ color:var(--ink); background:var(--surface-2); }
   .theme-seg-btn.active{ background:var(--accent-soft); color:var(--accent-strong); }
+  /* ---------- barra de cima no celular: tema (sol/lua) e "Visão anual" ficam AO LADO do logo,
+     na mesma linha, em vez de quebrar pra baixo dele (pedido da Tabata) ---------- */
+  .topbar-actions{ display:flex; gap:10px; align-items:center; flex-shrink:0; }
+  #toggleViewBtn{ white-space:nowrap; }
+  @media (max-width:600px){
+    .topbar{ flex-wrap:nowrap; gap:8px; }
+    .brand{ flex-wrap:nowrap; gap:4px; min-width:0; }
+    .brand-home{ flex-wrap:nowrap; gap:6px; min-width:0; }
+    .brand .hamburger-btn{ padding:4px; }
+    .brand .logo-img{ height:28px; }
+    .brand h1{ font-size:21px; white-space:nowrap; }
+    .topbar-actions{ gap:6px; }
+    .theme-seg-btn{ width:30px; height:30px; }
+    #toggleViewBtn{ padding:6px 9px; font-size:12.5px; }
+    #toggleViewBtn svg{ display:none; }
+  }
+  @media (max-width:350px){
+    .brand .logo-img{ display:none; }
+  }
+
   .proto-note{
     font-size:12.5px; color:var(--ink-muted); background:var(--surface-2);
     border:1px solid var(--border); border-radius:8px; padding:6px 10px;
@@ -271,6 +305,14 @@
   }
 
   #cardCartoesCard:hover{ border-color:var(--accent); }
+  /* "Lançamentos do dia": tocar no quadro leva pra aba "Entradas e saídas do mês" (botões de
+     editar/apagar dentro dele continuam funcionando normalmente) */
+  /* poupança saiu do app (pedido da Tabata, 05/12/2026): o campo "Mandar para poupança" do
+     pop-up de lançamento nunca mais aparece. A lógica interna continua lá só pra não quebrar
+     lançamentos antigos que já tinham poupança vinculada. */
+  #onePoupancaField, #poupancaView, #overlayPoupanca, #overlayGuardarRapido{ display:none !important; }
+  #dayDetailCard{ cursor:pointer; }
+  #dayDetailCard:hover{ border-color:var(--accent); }
 
   /* ---------- saldo atual + saldo projetado combinados, com barrinhas comparativas ---------- */
   .tile.balance-combo{ display:flex; flex-direction:row; align-items:stretch; padding:0; gap:0; overflow:hidden; }
@@ -289,6 +331,14 @@
        conta hoje" (que não quebra) começarem o número embaixo sempre na mesma altura */
     line-height:1.5; min-height:calc(15px * 1.5 * 2); display:flex; align-items:flex-start;
   }
+  /* pedido da Tabata: número em cima, texto embaixo — o texto já explica tudo (projeção / parte
+     pode estar comprometida), então as linhas pequenas de antes ficam escondidas */
+  .bc-half .lbl{ display:block; min-height:0; line-height:1.3; margin-top:2px; }
+  .bc-half .lbl .lbl-nota{
+    font-family:"Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-weight:500; font-size:12.5px;
+  }
+  #tileBalSub, #tileAtualSub{ display:none; }
   .bc-half .val{
     font-size:clamp(17px, 4.6vw, 20px); font-weight:600; font-family:"JetBrains Mono", ui-monospace, monospace;
     font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink);
@@ -347,9 +397,29 @@
   .main-grid[hidden]{ display:none; }
   @media (max-width:900px){ .main-grid{ grid-template-columns:minmax(0,1fr); } }
 
-  /* ---------- tile do botão "novo lançamento", ao lado do saldo ---------- */
-  .tile.add-tile{ display:flex; padding:0; overflow:hidden; }
-  .tile.add-tile .btn{ flex:1; height:100%; border:none; border-radius:0; font-size:14.5px; }
+  /* ---------- botão "novo lançamento": agora é um botão redondo com "+" fixo no centro da parte
+     de baixo da tela (pensado pro celular, ao alcance do polegar). Abre o mesmo pop-up de antes. ---------- */
+  .tiles{ grid-template-columns:1fr; }
+  .fab-add{
+    position:fixed; left:50%; transform:translateX(-50%);
+    bottom:calc(18px + env(safe-area-inset-bottom, 0px)); z-index:40;
+    width:64px; height:64px; border-radius:50%; border:none; padding:0; cursor:pointer;
+    background:var(--accent); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 18px rgba(27,36,29,0.28), 0 2px 4px rgba(27,36,29,0.18);
+    transition:transform .15s ease, background .15s ease, box-shadow .15s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .fab-add:hover{ background:var(--accent-strong); }
+  .fab-add:active{ transform:translateX(-50%) scale(0.92); }
+  .fab-add:focus-visible{ outline:3px solid var(--accent-soft); outline-offset:3px; }
+  .fab-add svg{ display:block; }
+  /* faixa suave atrás do botão pra ele não "brigar" com o conteúdo que rola por baixo */
+  .fab-fade{
+    position:fixed; left:0; right:0; bottom:0; height:calc(96px + env(safe-area-inset-bottom, 0px));
+    background:linear-gradient(to top, var(--bg) 35%, transparent); pointer-events:none; z-index:39;
+  }
+  #appShell[hidden] ~ .fab-add, #appShell[hidden] ~ .fab-fade{ display:none; }
 
   /* ---------- visão anual ---------- */
   .year-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px; margin-top:6px; }
@@ -460,7 +530,7 @@
   }
   .cal-cell .update-card-label{
     display:block; width:100%; margin-top:auto; border:none; cursor:pointer;
-    background:var(--expense); color:#fff; font-family:inherit;
+    background:var(--update-card-bg, var(--expense)); color:#fff; font-family:inherit;
     font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.01em;
     line-height:1.15; padding:4px 3px; border-radius:6px; text-align:center;
     white-space:normal; word-break:break-word; overflow-wrap:anywhere;
@@ -529,9 +599,9 @@
   .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
   .btn.primary:hover{ background:var(--accent-strong); }
   @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]) #addOneTimeBtn{ color:#000; }
+    :root:not([data-theme="light"]) #addOneTimeBtn{ color:#10150F; }
   }
-  :root[data-theme="dark"] #addOneTimeBtn{ color:#000; }
+  :root[data-theme="dark"] #addOneTimeBtn{ color:#10150F; }
   .btn.small{ padding:6px 10px; font-size:12.5px; }
   .btn.block{ width:100%; }
   /* .btn num <a> (ex.: link "Calculadora" que abre o site externo) — o resto do app só usa .btn
@@ -909,9 +979,18 @@
   }
   #contasRecorrentesSubmenu .btn:hover{ background:var(--surface-2); border-color:var(--border); }
 
+  /* ---------- texto em cima do verde dos dias/saldo projetado: sempre escuro, nos dois temas, pra
+     ficar legível em cima do verde (vale tanto pro #5bac68 quanto pro #b7e1cd). ---------- */
+  .cal-cell:not(.past):not(.negative):not(.empty) .daynum,
+  .cal-cell:not(.past):not(.negative):not(.empty) .bal-preview,
+  .cal-cell.today:not(.past):not(.negative) .daynum{ color:var(--on-ok, var(--ink)); }
+  .cal-cell:not(.past):not(.negative):not(.empty) .pill.in{ color:var(--on-ok-in, var(--cal-dot-in, var(--income))); }
+  .bc-half.projetado .lbl, .bc-half.projetado .sub{ color:var(--on-ok, var(--ink)); }
+  .mini-cell:not(.past):not(.negative):not(.empty){ color:var(--on-ok, var(--ink)); }
+
   /* toast */
   .toast{
-    position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg);
+    position:fixed; bottom:calc(96px + env(safe-area-inset-bottom, 0px)); left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg);
     padding:10px 14px; border-radius:10px; font-size:13.5px; display:flex; align-items:center; gap:12px;
     box-shadow:var(--shadow); z-index:60;
   }
@@ -939,7 +1018,7 @@
         <h1>Maré</h1>
       </button>
     </div>
-    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+    <div class="topbar-actions">
       <!-- seletor de tema: Claro ou Escuro — a escolha fica só nesse aparelho (localStorage), não
            é dado financeiro nem precisa sincronizar entre aparelhos, por isso não passa pelo mesmo
            caminho de salvamento na nuvem do resto do Maré. Sem opção "Automático": não segue mais
@@ -956,8 +1035,8 @@
   <div class="tiles" id="tilesRow">
     <div class="tile balance-combo">
       <div class="bc-half projetado" id="bcProjetadoHalf" title="Saldo de referência + tudo que entra e sai até essa data">
-        <span class="lbl">Saldo até o fim do mês</span>
         <span class="val mono" id="tileBal">R$ 0,00</span>
+        <span class="lbl">Saldo até o fim do mês <span class="lbl-nota">(projeção)</span></span>
         <span class="sub" id="tileBalSub">&nbsp;</span>
       </div>
       <div class="bc-mid">
@@ -967,8 +1046,8 @@
         <div class="bc-bar-slot right"><div class="bc-bar pos" id="bcBarAtual" style="height:0px;"></div></div>
       </div>
       <div class="bc-half atual">
-        <span class="lbl">Saldo na conta hoje</span>
         <span class="val mono" id="tileAtual">R$ 0,00</span>
+        <span class="lbl">Saldo na conta hoje <span class="lbl-nota">(mas atenção, parte pode estar comprometida)</span></span>
         <span class="sub" id="tileAtualSub">&nbsp;</span>
       </div>
     </div>
@@ -987,9 +1066,6 @@
         <span class="val mono" id="tileAnoOut">R$ 0,00</span>
         <span class="sub" id="tileAnoOutSub">no ano · até hoje</span>
       </div>
-    </div>
-    <div class="tile add-tile">
-      <button class="btn primary block" id="addOneTimeBtn">+ Novo lançamento</button>
     </div>
   </div>
 
@@ -1019,29 +1095,8 @@
     </div>
 
     <div class="sidebar">
-      <div class="tile" id="tileEntradasSaidasCard">
-        <span class="cartoes-titulo">Entradas e saídas do mês</span>
-        <div class="tile inout" style="margin-top:12px;">
-          <button type="button" class="inout-half in" id="btnEntradasMes">
-            <span class="lbl">Entradas</span>
-            <span class="val mono" id="tileIn">R$ 0,00</span>
-            <span class="sub">do mês · toque para ver</span>
-          </button>
-          <div class="inout-divider"></div>
-          <button type="button" class="inout-half out" id="btnSaidasMes">
-            <span class="lbl">Saídas</span>
-            <span class="val mono" id="tileOut">R$ 0,00</span>
-            <span class="sub">do mês · toque para ver</span>
-          </button>
-        </div>
-        <button type="button" class="btn block" id="btnGuardadoMes" style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
-          <span>🐷 Guardado no mês</span>
-          <span class="mono" id="tileGuardadoMes">R$ 0,00</span>
-        </button>
-      </div>
-
       <div class="card" id="cardCartoesCard">
-        <span class="cartoes-titulo">Total gasto por cartão, por ciclo <span class="cartoes-titulo-note">(clique em cada um)</span></span>
+        <span class="cartoes-titulo">Total gasto por cartão, por ciclo <span class="cartoes-titulo-note">(clique aqui)</span></span>
         <div class="cartoes-ciclo-wrap" id="cartoesCicloWrap"></div>
       </div>
 
@@ -1065,6 +1120,38 @@
       <span class="leg-item"><i class="swatch past"></i> dia passado</span>
     </div>
     <div class="year-grid" id="yearGrid"></div>
+  </div>
+
+  <!-- Entradas e saídas do mês: página própria (pedido da Tabata pra tirar esse quadro da tela
+       inicial). Os números continuam sendo calculados pelo renderTiles, só mudaram de lugar. -->
+  <div class="nm-view" id="entradasSaidasView" hidden>
+    <div class="nm-page-head">
+      <button class="nm-back-btn" id="entradasSaidasBackBtn" aria-label="Voltar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <h2>Entradas e saídas do mês</h2>
+    </div>
+    <div class="month-nav" style="justify-content:space-between;">
+      <button class="nav-arrow" id="esPrevMonth" aria-label="Mês anterior">&#8249;</button>
+      <span class="month-label" id="esMonthLabel"></span>
+      <button class="nav-arrow" id="esNextMonth" aria-label="Próximo mês">&#8250;</button>
+    </div>
+    <div class="tile" id="tileEntradasSaidasCard">
+        <div class="tile inout">
+          <button type="button" class="inout-half in" id="btnEntradasMes">
+            <span class="lbl">Entradas</span>
+            <span class="val mono" id="tileIn">R$ 0,00</span>
+            <span class="sub">do mês · toque para ver</span>
+          </button>
+          <div class="inout-divider"></div>
+          <button type="button" class="inout-half out" id="btnSaidasMes">
+            <span class="lbl">Saídas</span>
+            <span class="val mono" id="tileOut">R$ 0,00</span>
+            <span class="sub">do mês · toque para ver</span>
+          </button>
+        </div>
+      </div>
+
   </div>
 
   <!-- Contas não mensais: página de planejamento (não mexe no saldo/calendário, é só uma referência
@@ -1262,7 +1349,8 @@
     <button class="modal-close" data-close="overlayMenu" aria-label="Fechar">&times;</button>
     <h3>Menu</h3>
     <nav class="drawer-nav">
-      <button class="btn drawer-item" id="openDashboardBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5"></path><path d="M5 9.5V21h14V9.5"></path><path d="M9.5 21v-6h5v6"></path></svg>Dashboard</button>
+      <button class="btn drawer-item" id="openDashboardBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5"></path><path d="M5 9.5V21h14V9.5"></path><path d="M9.5 21v-6h5v6"></path></svg>Tela inicial</button>
+      <button class="btn drawer-item" id="openEntradasSaidasBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;" aria-hidden="true"><polyline points="7 7 12 2 17 7"></polyline><line x1="12" y1="2" x2="12" y2="13"></line><polyline points="7 17 12 22 17 17"></polyline><line x1="12" y1="11" x2="12" y2="22"></line></svg>Entradas e saídas do mês</button>
       <div class="base-chip drawer-item" id="baseChip" title="Quanto você tinha antes do seu lançamento mais antigo cadastrado. A partir daí, o Maré soma e subtrai tudo que você lançar — mesmo lançamentos com data passada, adicionados depois. Clique para editar.">
         <span class="lbl">Saldo em conta inicial<span id="baseDateLbl" class="mono"></span></span>
         <span class="val mono" id="baseValLbl"></span>
@@ -1278,7 +1366,6 @@
         <button type="button" class="btn" id="openParceladosDividasBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>Parcelados/Dívidas</button>
       </div>
       <button class="btn drawer-item" id="openCartoesBtn">🚩 Cartão de crédito</button>
-      <button class="btn drawer-item" id="openPoupancaBtn">🐷 Poupança</button>
       <button class="btn drawer-item" id="openNaoMensaisBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line><path d="M8 15h.01M12 15h.01M16 15h.01"></path></svg>Anotações</button>
       <!-- link externo pro site de calculadoras da Tabata (comparar preços) — saiu do topo da tela
            e virou item do menu lateral, pedido da Tabata. Abre numa aba nova, não mexe em nada do
@@ -1312,7 +1399,6 @@
         <div class="seg" id="oneSeg">
           <button type="button" data-tipo="entrada">+ Receita</button>
           <button type="button" data-tipo="saida" class="active">+ Gasto</button>
-          <button type="button" data-tipo="poupanca" style="line-height:1.25;">Enviar<br>poupança</button>
         </div>
       </div>
 
@@ -1435,7 +1521,7 @@
         <p style="font-size:12px; color:var(--ink-muted); margin:-6px 0 12px;" id="oneRecSemFimHint">Ex.: cobra todo dia 2, mas se você ganhou 1 mês grátis, escolha "começa em" o dia 2 do mês que vem.</p>
         <div class="field" id="oneRecOndeCaiField" hidden>
           <label for="oneRecOndeCai">Em que conta cai (opcional)</label>
-          <input type="text" id="oneRecOndeCai" placeholder="Ex.: Conta corrente, poupança...">
+          <input type="text" id="oneRecOndeCai" placeholder="Ex.: Conta corrente, Nubank...">
         </div>
       </div>
 
@@ -1529,12 +1615,13 @@
           <input type="number" min="1" max="31" id="cartaoPagamento" class="mono" placeholder="1-31" required>
         </div>
       </div>
-      <div class="field">
+      <!-- limite e juros do cartão saíram do app (05/12/2026): campos escondidos, só pra não quebrar o código -->
+      <div class="field" hidden>
         <label for="cartaoLimite">Limite do cartão (R$)</label>
-        <input type="number" step="0.01" min="0.01" id="cartaoLimite" class="mono" placeholder="Ex.: 3000,00" required>
+        <input type="number" step="0.01" min="0.01" id="cartaoLimite" class="mono" placeholder="Ex.: 3000,00">
         <p class="piso-data-hint">O Maré usa esse valor para mostrar quanto do limite você já usou e quanto ainda tem, e para avisar quando um gasto passar dele.</p>
       </div>
-      <div class="field">
+      <div class="field" hidden>
         <label for="cartaoJuros">Juros do rotativo (% ao mês) <span style="font-weight:400; color:var(--ink-muted);">— opcional</span></label>
         <input type="number" step="0.01" min="0" max="100" id="cartaoJuros" class="mono" placeholder="Ex.: 12">
         <p class="piso-data-hint">Se você deixar de pagar a fatura, o banco cobra juros sobre o que ficou devendo. Aqui você diz a taxa do seu banco para o Maré <b>estimar</b> esse valor. A taxa muda de banco para banco e pode mudar com o tempo — por isso é só uma estimativa, e dá para corrigir com o valor real na fatura. Em branco = o Maré não calcula juros.</p>
@@ -1732,7 +1819,7 @@
            só uma anotação livre da pessoa pra lembrar onde aquela receita cai -->
       <div class="field" id="recurOndeCaiField">
         <label for="recurOndeCai">Em que conta cai (opcional)</label>
-        <input type="text" id="recurOndeCai" placeholder="Ex.: Conta corrente, poupança...">
+        <input type="text" id="recurOndeCai" placeholder="Ex.: Conta corrente, Nubank...">
       </div>
       <input type="hidden" id="recurEditId">
       <div class="modal-actions">
@@ -2050,7 +2137,7 @@
       <p id="naoMensalResumo" style="font-size:12px; color:var(--ink-muted); margin:-6px 0 12px;"></p>
       <div class="field">
         <label for="naoMensalNotas">Notas (opcional)</label>
-        <textarea id="naoMensalNotas" rows="2" placeholder="Ex.: enviar esse valor pra poupança, já incluí em contas fixas..." style="width:100%; min-width:0; border:1px solid var(--border); border-radius:8px; padding:9px 10px; font-size:14px; background:var(--bg); color:var(--ink); font-family:inherit; resize:vertical;"></textarea>
+        <textarea id="naoMensalNotas" rows="2" placeholder="Ex.: separar esse valor todo mês, já incluí em contas fixas..." style="width:100%; min-width:0; border:1px solid var(--border); border-radius:8px; padding:9px 10px; font-size:14px; background:var(--bg); color:var(--ink); font-family:inherit; resize:vertical;"></textarea>
       </div>
       <input type="hidden" id="naoMensalEditId">
       <div class="modal-actions">
@@ -2089,6 +2176,10 @@
 </div>
 
 
+<div class="fab-fade" aria-hidden="true"></div>
+<button type="button" class="fab-add" id="addOneTimeBtn" aria-label="Novo lançamento" title="Novo lançamento">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+</button>
 <div class="toast" id="toast" hidden>
   <span id="toastMsg"></span>
   <button id="toastUndo">Desfazer</button>
@@ -2220,7 +2311,7 @@
     // todo carregamento (applyPersistedState só troca esse array quando o dado salvo já o inclui).
     contasNaoMensais: [
       { id:'nm-seed-1', nome:'IPTU', valorTotal:12000, freqMeses:12, notas:'Já incluí em contas fixas', exemplo:true },
-      { id:'nm-seed-2', nome:'Seguro do carro', valorTotal:1800, freqMeses:6, notas:'Enviar esse valor mensal para minha poupança no banco X', exemplo:true },
+      { id:'nm-seed-2', nome:'Seguro do carro', valorTotal:1800, freqMeses:6, notas:'Separar esse valor todo mês no banco X', exemplo:true },
     ],
   };
 
@@ -2559,8 +2650,9 @@
       const jurosTaxa = jurosTaxaPara(card, cycleEnd);
       const jurosInf = jurosOverride(card.id, cycleEnd);
       let juros = 0, jurosEstimado = false, jurosManual = false;
-      if (jurosInf != null){ juros = jurosInf; jurosManual = true; }
-      else if (carry > 0.005 && jurosTaxa > 0){ juros = Math.round(carry * jurosTaxa) / 100; jurosEstimado = true; }
+      // juros do cartão saíram do app (pedido da Tabata, 05/12/2026): o Maré não estima nem soma mais
+      // juros nas faturas — juros continua sempre 0 (as variáveis ficam só pra não quebrar o resto)
+      void jurosInf; void jurosTaxa;
       const devido = -purchasesRaw + carry + juros;
       const pago = pagoParaCiclo(card.id, cycleEnd);
       const pendente = devido - pago;
@@ -2703,50 +2795,22 @@
   // caixinha com barra de uso + "usado de limite · disponível" — usada na página de cartões, no
   // resumo por ciclo do dashboard e no detalhe do cartão
   function buildLimiteBox(card, comCiclo){
-    const info = cartaoLimiteInfo(card);
-    const st = limiteStatus(info);
+    // limite e juros do cartão saíram do app (pedido da Tabata, 05/12/2026). Esta caixinha agora só
+    // mostra o aviso de rotativo (fatura anterior vencida e não paga) — e some quando não há aviso.
+    void comCiclo;
     const box = document.createElement('div');
-    box.className = 'limite-box' + (st === 'ok' ? '' : ' ' + st);
+    box.className = 'limite-box';
     box.addEventListener('click', e => e.stopPropagation());
-    const bar = document.createElement('div');
-    bar.className = 'limite-bar';
-    const fill = document.createElement('div');
-    fill.className = 'limite-bar-fill';
-    fill.style.width = (info.limite > 0 ? Math.min(100, info.usado / info.limite * 100) : 0) + '%';
-    bar.appendChild(fill);
-    box.appendChild(bar);
-    const txt = document.createElement('div');
-    txt.className = 'limite-txt mono';
-    const l = document.createElement('span');
-    l.textContent = `Usado ${fmtBRL(info.usado)} de ${fmtBRL(info.limite)}`;
-    const r = document.createElement('span');
-    r.className = 'disp';
-    r.textContent = `Disponível ${fmtBRL(info.disponivel)}`;
-    txt.appendChild(l); txt.appendChild(r);
-    box.appendChild(txt);
-    if (comCiclo){
-      const cy = document.createElement('div');
-      cy.className = 'limite-txt';
-      cy.textContent = `Fatura do ciclo atual (${fmtDateShort(info.cycleStart)} – ${fmtDateShort(info.cycleEnd)}). Compras depois do fechamento entram na fatura seguinte.`;
-      box.appendChild(cy);
-    }
-    const aviso = textoAvisoLimite(info);
-    if (aviso){
-      const al = document.createElement('div');
-      al.className = 'limite-alerta';
-      al.textContent = aviso;
-      box.appendChild(al);
-    }
-    // rotativo: fatura anterior vencida e não paga (+ juros estimados ou informados nesta fatura)
-    const ledRot = cardLedgerThrough(card, info.cycleEnd);
+    const cycleEnd = closingDateForCycleContaining(card, todayISO);
+    const ledRot = cardLedgerThrough(card, cycleEnd);
     const atualRot = ledRot.length ? ledRot[ledRot.length-1] : null;
-    if (atualRot && (atualRot.carryIn > 0.005 || atualRot.juros > 0.005)){
+    if (atualRot && atualRot.carryIn > 0.005){
       const ro = document.createElement('div');
       ro.className = 'rotativo-alerta';
-      let t = atualRot.carryIn > 0.005 ? `Rotativo: ${fmtBRL(atualRot.carryIn)} da fatura anterior ainda não foi pago.` : 'Juros nesta fatura.';
-      if (atualRot.juros > 0.005) t += ` Juros ${atualRot.jurosEstimado ? 'estimados ' : ''}de ${fmtBRL(atualRot.juros)} já somados.`;
-      ro.textContent = t;
+      ro.textContent = `Rotativo: ${fmtBRL(atualRot.carryIn)} da fatura anterior ainda não foi pago.`;
       box.appendChild(ro);
+    } else {
+      box.hidden = true;
     }
     return box;
   }
@@ -2759,6 +2823,7 @@
   let limiteConfirmadoOnce = false;
   let limiteFormPendente = null;
   function limiteGuard(formSel, cardId, totalCompra, excl, dataISO){
+    return false; // limite do cartão saiu do app: nunca bloqueia nem avisa
     if (limiteConfirmadoOnce){ limiteConfirmadoOnce = false; setTimeout(() => avisarLimiteBaixo(cardId, dataISO), 0); return false; }
     const card = cardId ? getCardById(cardId) : null;
     if (!card || !(card.limite > 0) || !(totalCompra > 0)) return false;
@@ -2773,6 +2838,7 @@
     return false;
   }
   function avisarLimiteBaixo(cardId, dataISO){
+    return; // limite do cartão saiu do app
     const card = cardId ? getCardById(cardId) : null;
     if (!card || !(card.limite > 0)) return;
     const info = cartaoLimiteInfo(card, null, dataISO);
@@ -3042,7 +3108,7 @@
       if (!t.poupancaId || t.data < loMes || t.data > hiMes) continue;
       guardadoMes += t.tipo === 'saida' ? t.valor : -t.valor;
     }
-    $('#tileGuardadoMes').textContent = fmtBRL(guardadoMes);
+    // ("Guardado no mês" saiu da tela junto com a poupança — só calcula, não mostra mais)
 
     const atualBal = saldoRealAt(todayISO);
     const tileAtualEl = $('#tileAtual');
@@ -4261,6 +4327,7 @@
     parceladosdividas: { viewId:'#parceladosDividasView', render:()=>{ renderDividasPage(); } },
     cartoes: { viewId:'#cartoesView', render:renderCartoesPage },
     poupanca: { viewId:'#poupancaView', render:renderPoupancaPage },
+    entradassaidas: { viewId:'#entradasSaidasView', render:()=>{ $('#esMonthLabel').textContent = `${MONTHS[state.view.month]} ${state.view.year}`; } },
   };
 
   function setViewMode(mode){
@@ -4654,6 +4721,7 @@
   }
   function updateOneLimiteHint(){
     const el = $('#oneLimiteHint');
+    el.hidden = true; return; // limite do cartão saiu do app
     const tipo = $('#oneSeg').querySelector('.active').dataset.tipo;
     const card = tipo === 'saida' && $('#oneFormaPagamento').value ? getCardById($('#oneFormaPagamento').value) : null;
     if (!card || !(card.limite > 0)){ el.hidden = true; return; }
@@ -5357,7 +5425,8 @@
     // somados, valor informado, ou fatura já vencida) — fechada por padrão, aberta se houver juros/rotativo
     const jurosBox = $('#faturaDetJurosBox');
     const mostraJuros = det.carryIn > 0.005 || det.juros > 0.005 || det.jurosManual || paymentISO <= todayISO;
-    jurosBox.hidden = !mostraJuros;
+    void mostraJuros;
+    jurosBox.hidden = true; // juros do cartão saíram do app
     jurosBox.open = det.carryIn > 0.005 || det.juros > 0.005;
     let infoJ;
     if (det.jurosManual) infoJ = 'Valor informado por você. Pode corrigir quando quiser.';
@@ -5565,9 +5634,22 @@
   $('#parceladosDividasBackBtn').addEventListener('click', ()=> setViewMode('month'));
   $('#openCartoesBtn').addEventListener('click', ()=> setViewMode('cartoes'));
   $('#cartoesBackBtn').addEventListener('click', ()=> setViewMode('month'));
-  $('#openPoupancaBtn').addEventListener('click', ()=> setViewMode('poupanca'));
   $('#poupancaBackBtn').addEventListener('click', ()=> setViewMode('month'));
-  $('#btnGuardadoMes').addEventListener('click', () => openGuardarRapidoModal('guardar'));
+  $('#openEntradasSaidasBtn').addEventListener('click', ()=> setViewMode('entradassaidas'));
+  $('#entradasSaidasBackBtn').addEventListener('click', ()=> setViewMode('month'));
+  $('#dayDetailCard').addEventListener('click', (e)=>{
+    if (e.target.closest('button, a, input, select, textarea, label')) return;
+    setViewMode('entradassaidas');
+    window.scrollTo(0,0);
+  });
+  $('#esPrevMonth').addEventListener('click', ()=>{
+    state.view.month--; if (state.view.month<0){ state.view.month=11; state.view.year--; }
+    renderAll();
+  });
+  $('#esNextMonth').addEventListener('click', ()=>{
+    state.view.month++; if (state.view.month>11){ state.view.month=0; state.view.year++; }
+    renderAll();
+  });
   $('#poupancaGuardarBtn').addEventListener('click', () => openGuardarRapidoModal('guardar'));
   $('#poupancaRetirarBtn').addEventListener('click', () => openGuardarRapidoModal('retirar'));
   $('#guardarRapidoPoupanca').addEventListener('change', updateGuardarRapidoSaldo);
@@ -5802,16 +5884,15 @@
     const jurosTxt = $('#cartaoJuros').value.trim();
     const juros = jurosTxt === '' ? 0 : parseFloat(jurosTxt);
     const editId = $('#cartaoEditId').value;
-    if (!nome || isNaN(diaFechamento) || isNaN(diaPagamento) || isNaN(limite) || limite <= 0 || isNaN(juros) || juros < 0) return;
+    void limite; void juros;
+    if (!nome || isNaN(diaFechamento) || isNaN(diaPagamento)) return;
     if (editId){
       const c = getCardById(editId);
       if (c){
-        c.nome=nome; c.diaFechamento=diaFechamento; c.diaPagamento=diaPagamento; c.limite=limite;
-        // mudou a taxa: vale só para as faturas que ainda não fecharam (as antigas não são recalculadas)
-        if (Math.abs(jurosTaxaPara(c, '9999-12-31') - juros) > 1e-9) c.taxasJuros = (c.taxasJuros || []).concat([{ desde: todayISO, taxa: juros }]);
+        c.nome=nome; c.diaFechamento=diaFechamento; c.diaPagamento=diaPagamento;
       }
     } else {
-      state.cartoes.push({ id: nextId(), nome, diaFechamento, diaPagamento, limite, taxasJuros: [{ desde: '0000-01-01', taxa: juros }] });
+      state.cartoes.push({ id: nextId(), nome, diaFechamento, diaPagamento });
     }
     closeOverlay('#overlayCartao');
     renderAll();

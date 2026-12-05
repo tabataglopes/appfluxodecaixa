@@ -1073,9 +1073,9 @@
   }
   .aviso-dia[hidden]{ display:none; }
   .aviso-dia .av-dia{ font-size:12.5px; color:#555; }
-  .aviso-dia .av-tt{ font-family:"Fraunces", Georgia, serif; font-weight:700; font-size:23px; line-height:1.1; margin:2px 0 4px; padding-right:84px; }
-  .aviso-dia .av-sub{ font-size:13.5px; line-height:1.35; color:#333; padding-right:84px; }
-  .aviso-dia .av-big{ position:absolute; right:12px; top:12px; width:70px; height:70px; filter:drop-shadow(0 1px 2px rgba(0,0,0,.2)); }
+  .aviso-dia .av-tt{ font-family:"Fraunces", Georgia, serif; font-weight:700; font-size:23px; line-height:1.15; margin:2px 0 4px; padding-right:64px; white-space:nowrap; overflow:hidden; }
+  .aviso-dia .av-sub{ font-size:13.5px; line-height:1.35; color:#333; padding-right:64px; }
+  .aviso-dia .av-big{ position:absolute; right:12px; top:12px; width:56px; height:56px; filter:drop-shadow(0 1px 2px rgba(0,0,0,.2)); }
   .aviso-dia .av-nums{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:12px; }
   .av-box{ border-radius:12px; padding:9px 10px; position:relative; border:1px solid rgba(0,0,0,.06); min-width:0; }
   .av-box.sky{ background:linear-gradient(165deg,#DDF2FF 0%,#B5E1FF 55%,#93D2FB 100%); }
@@ -3314,7 +3314,7 @@
   /* ---------------- aviso do dia ----------------
      o "clima" de hoje, por ordem de importância: tempestade (saldo negativo hoje) > sol entre
      nuvens (entra e sai no mesmo dia) > pancadas de fatura > céu aberto (só entra) > pancadas de
-     chuva (só sai) > nublado (saldo abaixo do valor de alerta) > tempestade à frente (vai ficar negativo
+     chuva (só sai; contas recorrentes contam como fatura) > nublado (saldo abaixo do valor de alerta) > tempestade à frente (vai ficar negativo
      nos próximos 60 dias) > céu limpo. Os quadradinhos mostram o clima de cada saldo. */
   /* ---------------- valor de alerta ----------------
      a pessoa decide (menu lateral → "Decida um valor de alerta"); abaixo dele o dia fica "nublado"
@@ -3369,8 +3369,11 @@
       if (o.formaPagamento) continue;
       if (o.tipo === 'entrada') entra += o.valor; else sai += o.valor;
     }
-    const faturas = occ.filter(o => o.isInvoice && o.tipo === 'saida' && o.pendente > 0.005);
-    const nomesFat = faturas.map(o => { const c = getCardById(o.cardId); return c ? c.nome : o.desc.replace(/^Fatura\s*/, ''); });
+    const faturasCartao = occ.filter(o => o.isInvoice && o.tipo === 'saida' && o.pendente > 0.005);
+    const contasRec = occ.filter(o => o.recorrente && o.tipo === 'saida' && !o.formaPagamento);
+    const faturas = faturasCartao.concat(contasRec);
+    const nomesFat = faturasCartao.map(o => { const c = getCardById(o.cardId); return 'fatura do ' + (c ? c.nome : o.desc.replace(/^Fatura\s*/, '')); })
+      .concat(contasRec.map(o => o.desc));
     const saldoHoje = saldoRealAt(hoje);
     const lastDay = toISO(state.view.year, state.view.month, daysInMonth(state.view.year, state.view.month));
     const proj = balanceAt(lastDay);
@@ -3384,31 +3387,39 @@
 
     let titulo, texto, icone;
     if (saldoHoje < 0){
-      titulo = 'Tempestade à frente'; icone = 'wx-storm';
+      titulo = 'Alerta! tempestade à frente'; icone = 'wx-storm';
       texto = `Seu saldo vai entrar no negativo em ${fmtBRL(-saldoHoje)} hoje.`;
     } else if (entra > 0 && sai > 0){
       titulo = 'Sol entre nuvens'; icone = 'wx-mix';
       texto = `O sol aparece trazendo ${fmtBRL(entra)} de dinheiro, mas com previsão de nuvem ${faturas.length ? 'da fatura de' : 'de saídas de'} ${fmtBRL(sai)}.`;
     } else if (faturas.length){
-      titulo = 'Pancadas de fatura'; icone = 'wx-rain';
-      texto = `A fatura do ${nomesFat.join(' e do ')} cai hoje.`;
+      titulo = 'Atenção: pancadas de fatura'; icone = 'wx-rain';
+      if (faturas.length === 1) texto = faturasCartao.length ? `A ${nomesFat[0]} cai hoje.` : `A conta "${nomesFat[0]}" cai hoje.`;
+      else texto = `Hoje caem: ${nomesFat.join(', ')}.`;
     } else if (entra > 0){
-      titulo = 'Céu aberto e sol'; icone = 'wx-sun';
+      titulo = 'Sol e saldo em conta'; icone = 'wx-sun';
       texto = `Hoje entra ${fmtBRL(entra)}.`;
     } else if (sai > 0){
       titulo = 'Pancadas de chuva'; icone = 'wx-rain';
       texto = `Hoje saem ${fmtBRL(sai)}.`;
     } else if (saldoHoje < getLimiteAlerta()){
-      titulo = 'Tempo nublado'; icone = 'wx-cloud-dark';
+      titulo = 'Nublado: cautela com os gastos'; icone = 'wx-cloud-dark';
       texto = `Seu saldo fica abaixo de ${fmtBRL(getLimiteAlerta())} hoje.`;
     } else if (negFuturo){
-      titulo = 'Tempestade à frente'; icone = 'wx-storm';
+      titulo = 'Alerta! tempestade à frente'; icone = 'wx-storm';
       texto = `Seu saldo vai entrar no negativo em ${fmtBRL(-negFuturo.valor)} no dia ${fmtDateShort(negFuturo.data)}.`;
     } else {
-      titulo = 'Céu limpo'; icone = 'wx-sun';
+      titulo = 'Sol e saldo em conta'; icone = 'wx-sun';
       texto = 'Nenhuma entrada ou saída hoje.';
     }
-    $('#avTitulo').textContent = titulo;
+    const tEl = $('#avTitulo');
+    tEl.textContent = titulo;
+    // o título tem que caber numa linha só: diminui a letra até caber (mínimo 14px)
+    tEl.style.fontSize = '';
+    requestAnimationFrame(() => {
+      let fs = parseFloat(getComputedStyle(tEl).fontSize) || 23;
+      while (tEl.scrollWidth > tEl.clientWidth + 1 && fs > 14){ fs -= 1; tEl.style.fontSize = fs + 'px'; }
+    });
     $('#avTexto').textContent = texto;
     $('#avIcone').querySelector('use').setAttribute('href', '#' + icone);
 
@@ -3678,6 +3689,8 @@
         if(o.tipo==='entrada') sumIn+=o.valor; else sumOut+=o.valor;
       }
       const faturaPendenteHoje = occ.some(o => o.isInvoice && o.pendente > 0.005);
+      // dia de "fatura" pro clima: fatura de cartão ou conta das despesas recorrentes (pedido da Tabata)
+      const diaDeFatura = faturaPendenteHoje || occ.some(o => o.recorrente && o.tipo === 'saida' && !o.formaPagamento);
       // houve alguma compra no cartão nesse dia? não mexe no saldo agora (só quando a fatura fechar),
       // mas a pessoa quer saber que a compra aconteceu — daí a bolinha cinza neutra
       const cardPurchaseToday = occ.some(o => o.formaPagamento);
@@ -3750,7 +3763,7 @@
       // ícone de clima (só aparece no estilo Clima, ver CSS): tempestade se fica negativo, chuva no
       // dia de fatura, nuvem se o saldo fica abaixo de R$ 100, sol se tem saldo
       if (!isPast){
-        const wxId = bal < 0 ? 'wx-storm' : (faturaPendenteHoje ? 'wx-rain' : (bal < getLimiteAlerta() ? 'wx-cloud' : 'wx-sun'));
+        const wxId = bal < 0 ? 'wx-storm' : (diaDeFatura ? 'wx-rain' : (bal < getLimiteAlerta() ? 'wx-cloud' : 'wx-sun'));
         cell.insertAdjacentHTML('beforeend', `<svg class="wx" aria-hidden="true"><use href="#${wxId}"/></svg>`);
       }
 

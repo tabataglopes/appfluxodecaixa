@@ -265,7 +265,7 @@
     transition:background .15s ease, border-color .15s ease;
   }
   .cartao-ciclo-row:hover{ background:var(--surface); border-color:var(--accent); }
-  .cartao-ciclo-nome{ font-size:13.5px; font-weight:600; color:var(--ink); flex-shrink:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:35%; }
+  .cartao-ciclo-nome{ font-size:13.5px; font-weight:600; color:var(--ink); flex-shrink:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:45%; display:flex; align-items:center; }
   .cartao-ciclo-vals{ display:flex; flex-wrap:wrap; gap:8px 18px; margin-left:auto; }
   .cartao-ciclo-val{ display:flex; flex-direction:column; gap:1px; }
   .ciclo-tag{ font-size:10.5px; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.03em; }
@@ -993,7 +993,29 @@
 
   /* bandeirinha de pagamento do cartão: desenho próprio (em vez do emoji 🚩, que não muda de cor),
      branca, com uma sombrinha leve pra aparecer no verde e no vermelho (escolha da Tabata) */
-  .flag-ico{ width:1em; height:1em; display:inline-block; vertical-align:-0.12em; color:#FFFFFF; } /* bandeirinha branca (antes testada em laranja #fdaa2e) */
+  .flag-ico{ width:1em; height:1em; display:inline-block; vertical-align:-0.12em; }
+  /* haste sempre branca; a bandeira em si usa a cor escolhida no cartão (--flag-cor, padrão branca) */
+  .flag-ico .flag-pole{ fill:#FFFFFF; }
+  .flag-ico .flag-cloth{ fill:var(--flag-cor, #FFFFFF); }
+  /* seletor de cor da bandeirinha no pop-up do cartão */
+  .flag-cores{ display:flex; flex-wrap:wrap; gap:6px; }
+  .flag-cor-btn{
+    width:40px; height:40px; border-radius:10px; border:2px solid var(--border); cursor:pointer;
+    background:var(--cal-ok-bg); display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .flag-cor-btn .flag-ico{ font-size:24px; filter:drop-shadow(0 0 1px rgba(0,0,0,0.55)); }
+  .flag-cor-btn.active{ border-color:var(--ink); box-shadow:0 0 0 2px var(--accent); }
+  .cal-cell .card-flag{ display:flex; flex-direction:column; gap:1px; }
+  /* bandeirinha ao lado do nome do cartão: sem caixinha, só com um contorno fininho escuro pra
+     a haste (e a bandeira branca) aparecerem no fundo claro */
+  .flag-chip{
+    display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+    margin-right:6px; vertical-align:middle;
+  }
+  .flag-chip .flag-ico{
+    font-size:18px; vertical-align:0;
+    filter:drop-shadow(0.6px 0 0 rgba(0,0,0,0.75)) drop-shadow(-0.6px 0 0 rgba(0,0,0,0.75)) drop-shadow(0 0.6px 0 rgba(0,0,0,0.75)) drop-shadow(0 -0.6px 0 rgba(0,0,0,0.75));
+  }
   .cal-cell .card-flag{ font-size:17px; top:3px; right:3px; filter:drop-shadow(0 0 1px rgba(0,0,0,0.55)); }
   @media (max-width:480px){ .cal-cell .card-flag{ font-size:14px; top:2px; right:2px; } }
   /* na legenda a bandeirinha branca fica num quadradinho verde (igual a um dia), senão some no fundo branco */
@@ -1095,7 +1117,7 @@
         <span class="leg-item"><i class="swatch ok"></i> saldo positivo</span>
         <span class="leg-item"><i class="swatch negative"></i> fica sem dinheiro</span>
         <span class="leg-item"><i class="swatch past"></i> dia passado</span>
-        <span class="leg-item"><svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5a1 1 0 0 1 1 1V4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6v8.5a1 1 0 1 1-2 0v-18a1 1 0 0 1 1-1z" fill="currentColor"/></svg> pagamento do cartão</span>
+        <span class="leg-item"><svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="flag-pole" x="4" y="2.5" width="2" height="19" rx="1"/><path class="flag-cloth" d="M6 4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6z"/></svg> pagamento do cartão</span>
         <span class="leg-item"><i class="swatch card-purchase"></i> compra com cartão</span>
       </div>
       <div style="margin-top:14px;">
@@ -1629,6 +1651,22 @@
           <label for="cartaoPagamento">Dia do pagamento</label>
           <input type="number" min="1" max="31" id="cartaoPagamento" class="mono" placeholder="1-31" required>
         </div>
+      </div>
+      <div class="field">
+        <label>Cor da bandeirinha no calendário</label>
+        <div class="flag-cores" id="cartaoCores">
+          <button type="button" class="flag-cor-btn" data-cor="#FFFFFF" title="Branca" aria-label="Bandeira Branca" style="--flag-cor:#FFFFFF"><svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="flag-pole" x="4" y="2.5" width="2" height="19" rx="1"/><path class="flag-cloth" d="M6 4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6z"/></svg></button>
+          <button type="button" class="flag-cor-btn" data-cor="#FFD60A" title="Amarela" aria-label="Bandeira Amarela" style="--flag-cor:#FFD60A"><svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="flag-pole" x="4" y="2.5" width="2" height="19" rx="1"/><path class="flag-cloth" d="M6 4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6z"/></svg></button>
+          <button type="button" class="flag-cor-btn" data-cor="#FF8C1A" title="Laranja" aria-label="Bandeira Laranja" style="--flag-cor:#FF8C1A"><svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="flag-pole" x="4" y="2.5" width="2" height="19" rx="1"/><path class="flag-cloth" d="M6 4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6z"/></svg></button>
+          <button type="button" class="flag-cor-btn" data-cor="#E10600" title="Vermelho vivo" aria-label="Bandeira Vermelho vivo" style="--flag-cor:#E10600"><svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="flag-pole" x="4" y="2.5" width="2" height="19" rx="1"/><path class="flag-cloth" d="M6 4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6z"/></svg></button>
+          <button type="button" class="flag-cor-btn" data-cor="#FF1493" title="Rosa" aria-label="Bandeira Rosa" style="--flag-cor:#FF1493"><svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="flag-pole" x="4" y="2.5" width="2" height="19" rx="1"/><path class="flag-cloth" d="M6 4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6z"/></svg></button>
+          <button type="button" class="flag-cor-btn" data-cor="#7B2CBF" title="Roxo" aria-label="Bandeira Roxo" style="--flag-cor:#7B2CBF"><svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="flag-pole" x="4" y="2.5" width="2" height="19" rx="1"/><path class="flag-cloth" d="M6 4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6z"/></svg></button>
+          <button type="button" class="flag-cor-btn" data-cor="#19C3C3" title="Azul turquesa" aria-label="Bandeira Azul turquesa" style="--flag-cor:#19C3C3"><svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="flag-pole" x="4" y="2.5" width="2" height="19" rx="1"/><path class="flag-cloth" d="M6 4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6z"/></svg></button>
+          <button type="button" class="flag-cor-btn" data-cor="#1E5BFF" title="Azul" aria-label="Bandeira Azul" style="--flag-cor:#1E5BFF"><svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="flag-pole" x="4" y="2.5" width="2" height="19" rx="1"/><path class="flag-cloth" d="M6 4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6z"/></svg></button>
+          <button type="button" class="flag-cor-btn" data-cor="#009C3B" title="Verde bandeira do Brasil" aria-label="Bandeira Verde bandeira do Brasil" style="--flag-cor:#009C3B"><svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="flag-pole" x="4" y="2.5" width="2" height="19" rx="1"/><path class="flag-cloth" d="M6 4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6z"/></svg></button>
+          <button type="button" class="flag-cor-btn" data-cor="#111111" title="Preto" aria-label="Bandeira Preto" style="--flag-cor:#111111"><svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="flag-pole" x="4" y="2.5" width="2" height="19" rx="1"/><path class="flag-cloth" d="M6 4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6z"/></svg></button>
+        </div>
+        <input type="hidden" id="cartaoCor" value="#FFFFFF">
       </div>
       <!-- limite e juros do cartão saíram do app (05/12/2026): campos escondidos, só pra não quebrar o código -->
       <div class="field" hidden>
@@ -3175,6 +3213,7 @@
       const nome = document.createElement('div');
       nome.className = 'cartao-ciclo-nome';
       nome.textContent = card.nome;
+      nome.prepend(buildFlagChip(card.cor));
       row.appendChild(nome);
 
       const vals = document.createElement('div');
@@ -3267,6 +3306,7 @@
     const w = cardCycleWindows(card);
 
     $('#cartaoCicloTitle').textContent = card.nome;
+    $('#cartaoCicloTitle').prepend(buildFlagChip(card.cor));
     const body = $('#cartaoCicloBody');
     body.innerHTML = '';
     const limBox = buildLimiteBox(card, true);
@@ -3368,7 +3408,9 @@
       if (faturaPendenteHoje || cartoesPagamDia.length){
         const flag = document.createElement('span');
         flag.className = 'card-flag';
-        flag.innerHTML = '<svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5a1 1 0 0 1 1 1V4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6v8.5a1 1 0 1 1-2 0v-18a1 1 0 0 1 1-1z" fill="currentColor"/></svg>';
+        // uma bandeirinha por cartão que vence nesse dia, cada uma na cor escolhida pro cartão
+        const cores = cartoesPagamDia.length ? cartoesPagamDia.map(c => c.cor || '#FFFFFF') : ['#FFFFFF'];
+        flag.innerHTML = cores.map(cor => `<svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true" style="--flag-cor:${/^#[0-9a-fA-F]{6}$/.test(cor) ? cor : '#FFFFFF'}"><rect class="flag-pole" x="4" y="2.5" width="2" height="19" rx="1"/><path class="flag-cloth" d="M6 4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6z"/></svg>`).join('');
         flag.title = cartoesPagamDia.length ? 'Dia de pagamento: ' + cartoesPagamDia.map(c => c.nome).join(', ') : 'Pagar cartão';
         cell.appendChild(flag);
       }
@@ -4122,6 +4164,7 @@
     const nome = document.createElement('div');
     nome.className = 'nm-nome';
     nome.textContent = c.nome;
+    nome.prepend(buildFlagChip(c.cor));
     nomeWrap.appendChild(nome);
     const mobileLine = document.createElement('div');
     mobileLine.className = 'nm-valor-inline nm-mobile-only';
@@ -5254,9 +5297,25 @@
 
 
 
+  // bandeirinha do cartão ao lado do nome dele (com contorno fininho escuro, ver .flag-chip)
+  function buildFlagChip(cor){
+    const chip = document.createElement('span');
+    chip.className = 'flag-chip';
+    const c = /^#[0-9a-fA-F]{6}$/.test(cor || '') ? cor : '#FFFFFF';
+    chip.innerHTML = `<svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true" style="--flag-cor:${c}"><rect class="flag-pole" x="4" y="2.5" width="2" height="19" rx="1"/><path class="flag-cloth" d="M6 4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6z"/></svg>`;
+    return chip;
+  }
+
+  function setCartaoCor(cor){
+    $('#cartaoCor').value = cor;
+    document.querySelectorAll('#cartaoCores .flag-cor-btn').forEach(b => b.classList.toggle('active', b.dataset.cor.toLowerCase() === String(cor).toLowerCase()));
+  }
+  document.querySelectorAll('#cartaoCores .flag-cor-btn').forEach(b => b.addEventListener('click', () => setCartaoCor(b.dataset.cor)));
+
   function openCartaoModal(editItem){
     $('#cartaoForm').reset();
     $('#cartaoEditId').value = '';
+    setCartaoCor(editItem && editItem.cor ? editItem.cor : '#FFFFFF');
     if (editItem){
       $('#cartaoModalTitle').textContent = 'Editar cartão';
       $('#cartaoNome').value = editItem.nome;
@@ -5908,10 +5967,10 @@
     if (editId){
       const c = getCardById(editId);
       if (c){
-        c.nome=nome; c.diaFechamento=diaFechamento; c.diaPagamento=diaPagamento;
+        c.nome=nome; c.diaFechamento=diaFechamento; c.diaPagamento=diaPagamento; c.cor=$('#cartaoCor').value || '#FFFFFF';
       }
     } else {
-      state.cartoes.push({ id: nextId(), nome, diaFechamento, diaPagamento });
+      state.cartoes.push({ id: nextId(), nome, diaFechamento, diaPagamento, cor: $('#cartaoCor').value || '#FFFFFF' });
     }
     closeOverlay('#overlayCartao');
     renderAll();

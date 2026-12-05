@@ -1203,7 +1203,7 @@
         <span class="leg-item leg-classico"><i class="swatch ok"></i> saldo positivo</span>
         <span class="leg-item leg-classico"><i class="swatch negative"></i> fica sem dinheiro</span>
         <span class="leg-item leg-clima"><i class="swatch sky"></i><svg class="leg-wx"><use href="#wx-sun"/></svg> sol: tem saldo</span>
-        <span class="leg-item leg-clima"><i class="swatch over"></i><svg class="leg-wx"><use href="#wx-cloud"/></svg> nublado: menos de R$ 100</span>
+        <span class="leg-item leg-clima"><i class="swatch over"></i><svg class="leg-wx"><use href="#wx-cloud"/></svg> nublado: menos de <span class="lim-val">R$ 100</span></span>
         <span class="leg-item leg-clima"><svg class="leg-wx"><use href="#wx-rain"/></svg> chuva: fatura</span>
         <span class="leg-item leg-clima"><i class="swatch storm"></i><svg class="leg-wx"><use href="#wx-storm"/></svg> tempestade: negativo</span>
         <span class="leg-item"><i class="swatch past"></i> dia passado</span>
@@ -1239,7 +1239,7 @@
       <span class="leg-item leg-classico"><i class="swatch ok"></i> saldo positivo</span>
       <span class="leg-item leg-classico"><i class="swatch negative"></i> fica sem dinheiro</span>
       <span class="leg-item leg-clima"><i class="swatch sky"></i> sol: tem saldo</span>
-      <span class="leg-item leg-clima"><i class="swatch over"></i> nublado: menos de R$ 100</span>
+      <span class="leg-item leg-clima"><i class="swatch over"></i> nublado: menos de <span class="lim-val">R$ 100</span></span>
       <span class="leg-item leg-clima"><i class="swatch storm"></i> tempestade: negativo</span>
       <span class="leg-item"><i class="swatch past"></i> dia passado</span>
     </div>
@@ -1265,16 +1265,25 @@
           <button type="button" class="inout-half in" id="btnEntradasMes">
             <span class="lbl">Entradas</span>
             <span class="val mono" id="tileIn">R$ 0,00</span>
-            <span class="sub">do mês · toque para ver</span>
+            <span class="sub">do mês</span>
           </button>
           <div class="inout-divider"></div>
           <button type="button" class="inout-half out" id="btnSaidasMes">
             <span class="lbl">Saídas</span>
             <span class="val mono" id="tileOut">R$ 0,00</span>
-            <span class="sub">do mês · toque para ver</span>
+            <span class="sub">do mês</span>
           </button>
         </div>
       </div>
+    <!-- listas completas do mês direto na página (pedido da Tabata: sem pop-up) -->
+    <div class="card" id="esCardEntradas">
+      <h2>Entradas do mês</h2>
+      <div id="esListaEntradas"></div>
+    </div>
+    <div class="card" id="esCardSaidas">
+      <h2>Saídas do mês</h2>
+      <div id="esListaSaidas"></div>
+    </div>
 
   </div>
 
@@ -1480,6 +1489,11 @@
     <nav class="drawer-nav">
       <button class="btn drawer-item" id="openDashboardBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5"></path><path d="M5 9.5V21h14V9.5"></path><path d="M9.5 21v-6h5v6"></path></svg>Tela inicial</button>
       <button class="btn drawer-item" id="openEntradasSaidasBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;" aria-hidden="true"><polyline points="7 7 12 2 17 7"></polyline><line x1="12" y1="2" x2="12" y2="13"></line><polyline points="7 17 12 22 17 17"></polyline><line x1="12" y1="11" x2="12" y2="22"></line></svg>Entradas e saídas do mês</button>
+      <div class="base-chip drawer-item" id="limiteChip" title="Quando o saldo ficar abaixo desse valor, o dia aparece nublado no estilo Clima e o aviso do dia avisa">
+        <span class="lbl">Decida um valor de alerta</span>
+        <span class="val mono" id="limiteValLbl"></span>
+        <span class="edit-icon" aria-hidden="true">&#9998;</span>
+      </div>
       <div class="base-chip drawer-item" id="baseChip" title="Quanto você tinha antes do seu lançamento mais antigo cadastrado. A partir daí, o Maré soma e subtrai tudo que você lançar — mesmo lançamentos com data passada, adicionados depois. Clique para editar.">
         <span class="lbl">Saldo em conta inicial<span id="baseDateLbl" class="mono"></span></span>
         <span class="val mono" id="baseValLbl"></span>
@@ -2326,6 +2340,25 @@
 <button type="button" class="fab-add" id="addOneTimeBtn" aria-label="Novo lançamento" title="Novo lançamento">
   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
 </button>
+<!-- Modal: valor de alerta (abaixo dele o dia fica "nublado") -->
+<div class="overlay" id="overlayLimite" hidden>
+  <div class="modal modal-small">
+    <button class="modal-close" data-close="overlayLimite" aria-label="Fechar">&times;</button>
+    <h3>Decida um valor de alerta</h3>
+    <p class="piso-data-hint" style="font-size:13px; margin:-6px 0 12px;">Quando o seu saldo ficar abaixo desse valor, o dia aparece nublado no calendário (estilo Clima) e o aviso do dia te avisa.</p>
+    <form id="limiteForm">
+      <div class="field">
+        <label for="limiteValor">Valor de alerta (R$)</label>
+        <input type="number" step="0.01" min="0" id="limiteValor" class="mono" placeholder="Ex.: 500,00" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close="overlayLimite">Cancelar</button>
+        <button type="submit" class="btn primary">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="toast" id="toast" hidden>
   <span id="toastMsg"></span>
   <button id="toastUndo">Desfazer</button>
@@ -3254,13 +3287,42 @@
   /* ---------------- aviso do dia ----------------
      o "clima" de hoje, por ordem de importância: tempestade (saldo negativo hoje) > sol entre
      nuvens (entra e sai no mesmo dia) > pancadas de fatura > céu aberto (só entra) > pancadas de
-     chuva (só sai) > nublado (saldo abaixo de R$ 100) > tempestade à frente (vai ficar negativo
+     chuva (só sai) > nublado (saldo abaixo do valor de alerta) > tempestade à frente (vai ficar negativo
      nos próximos 60 dias) > céu limpo. Os quadradinhos mostram o clima de cada saldo. */
+  /* ---------------- valor de alerta ----------------
+     a pessoa decide (menu lateral → "Decida um valor de alerta"); abaixo dele o dia fica "nublado"
+     (estilo Clima) e o aviso do dia avisa. Padrão: R$ 100. Fica salvo nesse aparelho. */
+  const LIMITE_KEY = 'mareLimiteAlerta';
+  function getLimiteAlerta(){
+    try{ const v = parseFloat(localStorage.getItem(LIMITE_KEY)); return isNaN(v) || v < 0 ? 100 : v; } catch(e){ return 100; }
+  }
+  function renderLimiteAlerta(){
+    const v = fmtBRL(getLimiteAlerta());
+    const lbl = $('#limiteValLbl'); if (lbl) lbl.textContent = v;
+    document.querySelectorAll('.lim-val').forEach(el => { el.textContent = v; });
+  }
+  $('#limiteChip').addEventListener('click', () => {
+    closeOverlay('#overlayMenu');
+    $('#limiteValor').value = getLimiteAlerta();
+    openOverlay('#overlayLimite');
+    $('#limiteValor').focus();
+  });
+  $('#limiteForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = parseFloat($('#limiteValor').value);
+    if (isNaN(v) || v < 0) return;
+    try{ localStorage.setItem(LIMITE_KEY, String(v)); } catch(e){}
+    closeOverlay('#overlayLimite');
+    renderLimiteAlerta();
+    renderAll();
+  });
+  renderLimiteAlerta();
+
   const DIAS_SEMANA = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
   const MESES_MIN = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
   function setAvBox(boxSel, valSel, valor, wx){
     const box = $(boxSel);
-    const cls = valor < 0 ? 'storm' : ((wx === 'wx-cloud' || valor < 100) ? 'over' : 'sky');
+    const cls = valor < 0 ? 'storm' : ((wx === 'wx-cloud' || valor < getLimiteAlerta()) ? 'over' : 'sky');
     box.className = 'av-box ' + cls;
     $(valSel).textContent = valor < 0 ? '−' + fmtBRL(-valor) : fmtBRL(valor);
     box.querySelector('.av-ico use').setAttribute('href', '#' + (valor < 0 ? 'wx-storm' : wx));
@@ -3309,9 +3371,9 @@
     } else if (sai > 0){
       titulo = 'Pancadas de chuva'; icone = 'wx-rain';
       texto = `Hoje saem ${fmtBRL(sai)}.`;
-    } else if (saldoHoje < 100){
+    } else if (saldoHoje < getLimiteAlerta()){
       titulo = 'Tempo nublado'; icone = 'wx-cloud-dark';
-      texto = 'Seu saldo fica abaixo de R$ 100 hoje.';
+      texto = `Seu saldo fica abaixo de ${fmtBRL(getLimiteAlerta())} hoje.`;
     } else if (negFuturo){
       titulo = 'Tempestade à frente'; icone = 'wx-storm';
       texto = `Seu saldo vai entrar no negativo em ${fmtBRL(-negFuturo.valor)} no dia ${fmtDateShort(negFuturo.data)}.`;
@@ -3323,9 +3385,9 @@
     $('#avTexto').textContent = texto;
     $('#avIcone').querySelector('use').setAttribute('href', '#' + icone);
 
-    const wxHoje = faturas.length ? 'wx-rain' : (saldoHoje < 100 ? 'wx-cloud' : 'wx-sun');
+    const wxHoje = faturas.length ? 'wx-rain' : (saldoHoje < getLimiteAlerta() ? 'wx-cloud' : 'wx-sun');
     setAvBox('#avBoxHoje', '#avHoje', saldoHoje, wxHoje);
-    setAvBox('#avBoxProj', '#avProj', proj, proj < 100 ? 'wx-cloud' : 'wx-sun');
+    setAvBox('#avBoxProj', '#avProj', proj, proj < getLimiteAlerta() ? 'wx-cloud' : 'wx-sun');
   }
 
   function renderTiles(){
@@ -3518,6 +3580,21 @@
   // só que filtrado pra só entradas ou só saídas. Guarda o tipo mostrado por último pra dar pra
   // atualizar a lista sozinha (ver renderAll) quando a pessoa edita/apaga algo de dentro dela.
   let mesDetalheTipoAtual = null;
+  // lista completa de entradas ou saídas do mês, direto na página "Entradas e saídas do mês"
+  function renderListaMes(tipo, sel){
+    const wrap = $(sel);
+    if (!wrap) return;
+    const occ = occurrencesInMonth(state.view.year, state.view.month)
+      .filter(o => o.tipo === tipo)
+      .sort((a,b) => a.data.localeCompare(b.data));
+    wrap.innerHTML = '';
+    if (occ.length === 0){
+      wrap.innerHTML = `<div class="empty-hint" style="color:var(--ink-muted); font-size:13.5px;">Nenhuma ${tipo==='entrada'?'entrada':'saída'} lançada neste mês.</div>`;
+    } else {
+      for (const o of occ) wrap.appendChild(buildTxnRow(o, {showDate:true}));
+    }
+  }
+
   function openMesDetalheModal(tipo){
     mesDetalheTipoAtual = tipo;
     const occ = occurrencesInMonth(state.view.year, state.view.month)
@@ -3559,7 +3636,7 @@
       const isPast = iso < state.dataBase;
       const bal = balanceAt(iso);
       cell.className = 'cal-cell ' + (isPast ? 'past' : (bal < 0 ? 'negative' : 'ok'));
-      if (!isPast && bal >= 0 && bal < 100) cell.classList.add('nub'); // "nublado" no estilo Clima
+      if (!isPast && bal >= 0 && bal < getLimiteAlerta()) cell.classList.add('nub'); // "nublado" no estilo Clima
       if (iso === todayISO) cell.classList.add('today');
       if (iso === state.selectedDate) cell.classList.add('selected');
       cell.dataset.date = iso;
@@ -3643,7 +3720,7 @@
       // ícone de clima (só aparece no estilo Clima, ver CSS): tempestade se fica negativo, chuva no
       // dia de fatura, nuvem se o saldo fica abaixo de R$ 100, sol se tem saldo
       if (!isPast){
-        const wxId = bal < 0 ? 'wx-storm' : (faturaPendenteHoje ? 'wx-rain' : (bal < 100 ? 'wx-cloud' : 'wx-sun'));
+        const wxId = bal < 0 ? 'wx-storm' : (faturaPendenteHoje ? 'wx-rain' : (bal < getLimiteAlerta() ? 'wx-cloud' : 'wx-sun'));
         cell.insertAdjacentHTML('beforeend', `<svg class="wx" aria-hidden="true"><use href="#${wxId}"/></svg>`);
       }
 
@@ -4551,7 +4628,7 @@
         const isPast = iso < state.dataBase;
         const bal = balanceAt(iso);
         const cell = document.createElement('div');
-        cell.className = 'mini-cell ' + (isPast ? 'past' : (bal < 0 ? 'negative' : 'ok')) + (!isPast && bal >= 0 && bal < 100 ? ' nub' : '');
+        cell.className = 'mini-cell ' + (isPast ? 'past' : (bal < 0 ? 'negative' : 'ok')) + (!isPast && bal >= 0 && bal < getLimiteAlerta() ? ' nub' : '');
         if (iso === todayISO) cell.classList.add('today');
         const chip = document.createElement('span');
         chip.className = 'day-chip';
@@ -4582,7 +4659,7 @@
     parceladosdividas: { viewId:'#parceladosDividasView', render:()=>{ renderDividasPage(); } },
     cartoes: { viewId:'#cartoesView', render:renderCartoesPage },
     poupanca: { viewId:'#poupancaView', render:renderPoupancaPage },
-    entradassaidas: { viewId:'#entradasSaidasView', render:()=>{ $('#esMonthLabel').textContent = `${MONTHS[state.view.month]} ${state.view.year}`; } },
+    entradassaidas: { viewId:'#entradasSaidasView', render:()=>{ $('#esMonthLabel').textContent = `${MONTHS[state.view.month]} ${state.view.year}`; renderListaMes('entrada', '#esListaEntradas'); renderListaMes('saida', '#esListaSaidas'); } },
   };
 
   function setViewMode(mode){
@@ -5950,8 +6027,9 @@
       $('#dividaValorAtualParcela').value = '';
     }
   });
-  $('#btnEntradasMes').addEventListener('click', ()=> openMesDetalheModal('entrada'));
-  $('#btnSaidasMes').addEventListener('click', ()=> openMesDetalheModal('saida'));
+  // tocar em Entradas/Saídas agora só rola até a lista (sem pop-up)
+  $('#btnEntradasMes').addEventListener('click', ()=> $('#esCardEntradas').scrollIntoView({behavior:'smooth', block:'start'}));
+  $('#btnSaidasMes').addEventListener('click', ()=> $('#esCardSaidas').scrollIntoView({behavior:'smooth', block:'start'}));
   $('#oneForm').addEventListener('submit', e=>{
     e.preventDefault();
     // "Enviar poupança" é um atalho de Tipo que por baixo dos panos vira uma Saída normal com

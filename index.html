@@ -1068,25 +1068,45 @@
      estilos (Clássico e Clima). ---------- */
   .tile.balance-combo{ display:none !important; }
   .aviso-dia{
-    background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow);
-    padding:16px; position:relative; min-width:0;
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; min-width:0;
   }
   .aviso-dia[hidden]{ display:none; }
-  .aviso-dia .av-dia{ font-size:12.5px; color:#555; }
-  .aviso-dia .av-tt{ font-family:"Fraunces", Georgia, serif; font-weight:700; font-size:23px; line-height:1.15; margin:2px 0 4px; padding-right:64px; white-space:nowrap; overflow:hidden; }
-  .aviso-dia .av-sub{ font-size:13.5px; line-height:1.35; color:#333; padding-right:64px; }
-  .aviso-dia .av-big{ position:absolute; right:12px; top:12px; width:56px; height:56px; filter:drop-shadow(0 1px 2px rgba(0,0,0,.2)); }
-  .aviso-dia .av-nums{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:12px; }
-  .av-box{ border-radius:12px; padding:9px 10px; position:relative; border:1px solid rgba(0,0,0,.06); min-width:0; }
-  .av-box.sky{ background:linear-gradient(165deg,#DDF2FF 0%,#B5E1FF 55%,#93D2FB 100%); }
-  .av-box.over{ background:radial-gradient(ellipse 48% 30% at 30% 52%,rgba(255,255,255,.6),rgba(255,255,255,.3) 45%,rgba(255,255,255,0) 80%),radial-gradient(ellipse 45% 30% at 78% 82%,rgba(255,255,255,.35),rgba(255,255,255,0) 70%),linear-gradient(170deg,#AEB9C4 0%,#8E9BA8 60%,#7A8794 100%); }
-  .av-box.storm{ background:radial-gradient(ellipse 60% 40% at 70% 30%,rgba(255,255,255,.18),rgba(255,255,255,0) 70%),linear-gradient(165deg,#E0663F 0%,#C8452A 70%,#A93A24 100%); }
-  .av-box .av-l{ font-size:11.5px; color:#1B241D; padding-right:30px; line-height:1.25; }
-  .av-box.storm .av-l{ color:#fff; }
-  .av-box .av-v{ font-family:"JetBrains Mono", ui-monospace, monospace; font-weight:700; font-size:clamp(14px, 4.2vw, 18px); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#1E9E2F; }
-  .av-box.storm .av-v{ color:#fff; }
-  .av-box .av-ico{ position:absolute; right:6px; top:6px; width:28px; height:28px; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3)); }
-  @media (min-width:700px){ .aviso-dia .av-nums{ max-width:640px; } }
+  .av-card{
+    position:relative; border-radius:16px; padding:12px 11px; min-height:250px; min-width:0;
+    display:flex; flex-direction:column; color:#fff; overflow:hidden; box-shadow:var(--shadow);
+    background:#5d7088 center / cover no-repeat;
+  }
+  .av-card::before{ content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg,rgba(10,20,35,.45) 0%,rgba(10,20,35,.18) 55%,rgba(10,20,35,.35) 100%); }
+  .av-card > *{ position:relative; }
+  .av-card .av-dia, .av-card .av-tt, .av-card .av-sub, .av-card .av-l{ text-shadow:0 1px 3px rgba(0,0,0,.55); }
+  .av-card .av-dia{ font-size:11.5px; }
+  .av-card .av-tt{ font-family:"Fraunces", Georgia, serif; font-weight:700; font-size:16px; line-height:1.18; margin:0 0 5px; }
+  .av-card .av-sub{ font-size:12px; line-height:1.35; }
+  .av-card .av-mid{ flex:1; display:flex; flex-direction:column; justify-content:center; margin-top:10px; min-width:0; }
+  .av-card .av-l{ font-size:11.5px; line-height:1.25; text-align:center; margin-bottom:5px; }
+  .av-card .av-v{
+    background:rgba(255,255,255,.94); border-radius:12px; padding:8px 6px; text-align:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.18);
+    font-family:"Public Sans", system-ui, sans-serif; font-weight:700; font-size:27px; letter-spacing:-.5px; line-height:1.15;
+    color:#1E7A2F; white-space:nowrap; overflow:hidden;
+  }
+  .av-card .av-v small{ font-size:.52em; font-weight:700; margin-right:3px; letter-spacing:0; }
+  .av-card .av-v.neg{ color:#c20a0a; }
+  .av-card.bg-sol{ background-image:url("ceu-sol.jpg"); }
+  .av-card.bg-nub{ background-image:url("ceu-nublado.jpg"); }
+  .av-card.bg-sen{ background-image:url("ceu-sol-entre-nuvens.jpg"); }
+  .av-card.bg-chuva{ background-image:url("ceu-chuvoso.jpg"); }
+  .av-card.bg-tem{ background-image:url("ceu-tempestade.jpg"); }
+  @media (min-width:700px){
+    .aviso-dia{ gap:12px; }
+    .av-card{ padding:16px; min-height:260px; }
+    .av-card .av-v{ font-size:32px; }
+    .av-card .av-dia{ font-size:12.5px; }
+    .av-card .av-tt{ font-size:21px; }
+    .av-card .av-sub{ font-size:13.5px; }
+    .av-card .av-l{ font-size:12.5px; }
+  }
 
   /* página "Entradas e saídas do mês": entradas e saídas lado a lado, em 2 colunas (pedido da
      Tabata). No celular cada linha fica empilhada: nome e data em cima, valor e botões embaixo. */
@@ -1113,39 +1133,8 @@
   .fatura-row .amt{ margin-left:auto; }
 
 
-  /* ---------- fundo do quadrão do aviso conforme o clima do dia (aprovados pela Tabata):
-     sol = céu azul com o sol brilhando no canto; nublado = céu encoberto; tempestade = foto de
-     raios (arquivo ceu-tempestade.jpg, que vai junto do index.html). Os outros avisos ficam com o
-     fundo branco neutro. Os quadradinhos de saldo não mudam. ---------- */
-  .aviso-dia.av-sol, .aviso-dia.av-tem{ color:#fff; }
-  .aviso-dia.av-sol .av-dia, .aviso-dia.av-sol .av-sub,
-  .aviso-dia.av-tem .av-dia, .aviso-dia.av-tem .av-sub{ color:#fff; }
-  .aviso-dia.av-sol .av-dia, .aviso-dia.av-sol .av-tt, .aviso-dia.av-sol .av-sub{ text-shadow:0 1px 3px rgba(0,40,90,.45); }
-  .aviso-dia.av-tem .av-dia, .aviso-dia.av-tem .av-tt, .aviso-dia.av-tem .av-sub{ text-shadow:0 1px 3px rgba(0,0,0,.8); }
-  .aviso-dia.av-sol .av-big, .aviso-dia.av-tem .av-big{ display:none; }
-  .aviso-dia.av-sol .av-tt, .aviso-dia.av-sol .av-sub, .aviso-dia.av-tem .av-tt, .aviso-dia.av-tem .av-sub{ padding-right:0; }
-  .aviso-dia.av-sol .av-box, .aviso-dia.av-nub .av-box.sky{ border:1px solid rgba(255,255,255,.85); box-shadow:0 2px 8px rgba(0,40,90,.14); }
-  .aviso-dia.av-sol{ border-color:#5aa6e6; background:
-    radial-gradient(circle at 93% 2%,rgba(255,255,255,1) 0,rgba(255,255,255,.95) 4%,rgba(255,255,255,.55) 11%,rgba(255,255,255,0) 30%),
-    repeating-conic-gradient(from 200deg at 93% 2%,rgba(255,255,255,0) 0deg 9deg,rgba(255,255,255,.10) 9deg 10deg,rgba(255,255,255,0) 10deg 19deg),
-    radial-gradient(circle at 63% 26%,rgba(255,255,255,.28) 0,rgba(255,255,255,.18) 5%,rgba(255,255,255,0) 6.5%),
-    radial-gradient(circle at 72% 14%,rgba(255,255,255,.22) 0,rgba(255,255,255,0) 4%),
-    radial-gradient(circle at 51% 46%,rgba(255,255,255,.2) 0,rgba(255,255,255,0) 3%),
-    linear-gradient(160deg,#1565C0 0%,#1E7FD6 40%,#3D98E3 70%,#7CC0F0 100%); }
-  .aviso-dia.av-nub{ background:
-    radial-gradient(ellipse 38% 26% at 18% 28%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),
-    radial-gradient(ellipse 30% 22% at 42% 18%,rgba(240,243,248,.6),rgba(240,243,248,0) 70%),
-    radial-gradient(ellipse 45% 30% at 78% 22%,rgba(120,134,158,.55),rgba(120,134,158,0) 72%),
-    radial-gradient(ellipse 55% 25% at 60% 48%,rgba(140,153,175,.45),rgba(140,153,175,0) 70%),
-    radial-gradient(ellipse 40% 25% at 25% 70%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),
-    radial-gradient(ellipse 50% 28% at 85% 85%,rgba(235,239,245,.7),rgba(235,239,245,0) 70%),
-    radial-gradient(ellipse 35% 20% at 50% 92%,rgba(150,162,182,.4),rgba(150,162,182,0) 70%),
-    linear-gradient(175deg,#C5CCD8 0%,#A9B3C4 45%,#B8C0CE 75%,#D3D9E2 100%); }
-  .aviso-dia.av-nub .av-big{ filter:drop-shadow(0 1px 3px rgba(40,55,80,.45)); }
-  .aviso-dia.av-tem{ border-color:#111; background:
-    linear-gradient(90deg,rgba(10,14,24,.72) 0%,rgba(10,14,24,.45) 55%,rgba(10,14,24,.05) 100%),
-    url("ceu-tempestade.jpg") 55% 80% / 130% auto no-repeat, #1a1f2b; }
-  @media (min-width:700px){ .aviso-dia.av-tem{ background-size:auto, cover, auto; background-position:0 0, 60% 75%, 0 0; } }
+  /* fundos dos dois cartões do aviso (fotos aprovadas pela Tabata em 05/12/2026): ficam no bloco do
+     aviso do dia, acima (.av-card.bg-sol / bg-nub / bg-chuva / bg-tem). */
 
   /* toast */
   .toast{
@@ -1221,13 +1210,23 @@
     <!-- aviso do dia (pedido da Tabata, 05/12/2026): no lugar dos quadros de saldo — o quadro antigo
          continua no HTML, escondido, só pra não quebrar o código que ainda escreve nele -->
     <div class="aviso-dia" id="avisoDia">
-      <div class="av-dia" id="avDia"></div>
-      <div class="av-tt" id="avTitulo"></div>
-      <div class="av-sub" id="avTexto"></div>
-      <svg class="av-big" id="avIcone" aria-hidden="true"><use href="#wx-sun"/></svg>
-      <div class="av-nums">
-        <div class="av-box sky" id="avBoxHoje"><div class="av-l">Saldo na conta hoje</div><div class="av-v" id="avHoje">R$ 0,00</div><svg class="av-ico" aria-hidden="true"><use href="#wx-sun"/></svg></div>
-        <div class="av-box sky" id="avBoxProj"><div class="av-l">Saldo até o fim do mês (projeção)</div><div class="av-v" id="avProj">R$ 0,00</div><svg class="av-ico" aria-hidden="true"><use href="#wx-sun"/></svg></div>
+      <!-- dois cartões lado a lado (pedido da Tabata, 05/12/2026): hoje e fim do mês, cada um com o
+           seu clima e a sua foto de fundo -->
+      <div class="av-card bg-sol" id="avCardHoje">
+        <div class="av-tt" id="avTitulo"></div>
+        <div class="av-sub" id="avTexto"></div>
+        <div class="av-mid">
+          <div class="av-l">Saldo na conta hoje</div>
+          <div class="av-v" id="avHoje">R$ 0,00</div>
+        </div>
+      </div>
+      <div class="av-card bg-sol" id="avCardProj">
+        <div class="av-tt" id="avTituloProj"></div>
+        <div class="av-sub" id="avTextoProj"></div>
+        <div class="av-mid">
+          <div class="av-l">Fim do mês (projeção)</div>
+          <div class="av-v" id="avProj">R$ 0,00</div>
+        </div>
       </div>
     </div>
     <!-- Visão anual: no lugar do saldo (que é um cálculo de referência pra HOJE, sem muito sentido
@@ -3382,12 +3381,21 @@
 
   const DIAS_SEMANA = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
   const MESES_MIN = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-  function setAvBox(boxSel, valSel, valor, wx){
-    const box = $(boxSel);
-    const cls = valor < 0 ? 'storm' : ((wx === 'wx-cloud' || valor < getLimiteAlerta()) ? 'over' : 'sky');
-    box.className = 'av-box ' + cls;
-    $(valSel).textContent = valor < 0 ? '−' + fmtBRL(-valor) : fmtBRL(valor);
-    box.querySelector('.av-ico use').setAttribute('href', '#' + (valor < 0 ? 'wx-storm' : wx));
+  function setAvCard(cardSel, valSel, valor, bg){
+    const card = $(cardSel);
+    card.classList.remove('bg-sol', 'bg-nub', 'bg-sen', 'bg-chuva', 'bg-tem');
+    card.classList.add('bg-' + bg);
+    const v = $(valSel);
+    // saldo grande no meio: "R$" menor que o número; negativo com "−" na frente
+    const num = fmtBRL(Math.abs(valor)).replace(/^R\$\s*/, '');
+    v.innerHTML = (valor < 0 ? '−&nbsp;' : '') + '<small>R$</small>' + num;
+    v.classList.toggle('neg', valor < 0);
+    // valor muito grande (ex.: R$ 12.345,67): diminui a letra até caber no cartão (mínimo 14px)
+    v.style.fontSize = '';
+    requestAnimationFrame(() => {
+      let fs = parseFloat(getComputedStyle(v).fontSize) || 27;
+      while (v.scrollWidth > v.clientWidth + 1 && fs > 14){ fs -= 1; v.style.fontSize = fs + 'px'; }
+    });
   }
   function renderAviso(){
     const el = $('#avisoDia');
@@ -3396,7 +3404,6 @@
     const hoje = todayISO;
     const [yy, mm, dd] = hoje.split('-').map(Number);
     const dt = new Date(yy, mm-1, dd);
-    $('#avDia').textContent = `Hoje, ${DIAS_SEMANA[dt.getDay()]}, ${dd} de ${MESES_MIN[mm-1]}`;
 
     const occ = occurrencesOnDate(hoje);
     let entra = 0, sai = 0;
@@ -3413,59 +3420,59 @@
     const lastDay = toISO(state.view.year, state.view.month, daysInMonth(state.view.year, state.view.month));
     const proj = balanceAt(lastDay);
 
+    // fim do mês: primeiro dia em que o saldo fica negativo até o último dia do mês da tela
     let negFuturo = null;
-    for (let i = 1; i <= 60; i++){
-      const d = addDays(hoje, i);
+    for (let d = addDays(hoje, 1); d <= lastDay; d = addDays(d, 1)){
       const b = balanceAt(d);
       if (b < 0){ negFuturo = { data:d, valor:b }; break; }
     }
+    const limite = getLimiteAlerta();
 
-    let titulo, texto, icone;
+    // cartão de HOJE
+    let titulo, texto, bgHoje;
     if (saldoHoje < 0){
-      titulo = 'Alerta! tempestade à frente'; icone = 'wx-storm';
+      titulo = 'Alerta! tempestade à frente'; bgHoje = 'tem';
       texto = `Seu saldo vai entrar no negativo em ${fmtBRL(-saldoHoje)} hoje.`;
     } else if (entra > 0 && sai > 0){
-      titulo = 'Sol entre nuvens'; icone = 'wx-mix';
-      texto = `O sol aparece trazendo ${fmtBRL(entra)} de dinheiro, mas com previsão de nuvem ${faturas.length ? 'da fatura de' : 'de saídas de'} ${fmtBRL(sai)}.`;
+      titulo = 'Sol entre nuvens'; bgHoje = 'sen';
+      texto = `Entra ${fmtBRL(entra)}, mas ${faturas.length ? 'sai' : 'saem'} ${fmtBRL(sai)}${faturas.length ? ' de fatura' : ''}.`;
     } else if (faturas.length){
-      titulo = 'Atenção: pancadas de fatura'; icone = 'wx-rain';
+      titulo = 'Atenção: pancadas de fatura'; bgHoje = 'chuva';
       if (faturas.length === 1) texto = faturasCartao.length ? `A ${nomesFat[0]} cai hoje.` : `A conta "${nomesFat[0]}" cai hoje.`;
       else texto = `Hoje caem: ${nomesFat.join(', ')}.`;
     } else if (entra > 0){
-      titulo = 'Sol e saldo em conta'; icone = 'wx-sun';
+      titulo = 'Sol e saldo em conta'; bgHoje = 'sol';
       texto = `Hoje entra ${fmtBRL(entra)}.`;
     } else if (sai > 0){
-      titulo = 'Pancadas de chuva'; icone = 'wx-rain';
+      titulo = 'Pancadas de chuva'; bgHoje = 'chuva';
       texto = `Hoje saem ${fmtBRL(sai)}.`;
-    } else if (saldoHoje < getLimiteAlerta()){
-      titulo = 'Nublado: cautela com os gastos'; icone = 'wx-cloud-dark';
-      texto = `Seu saldo fica abaixo de ${fmtBRL(getLimiteAlerta())} hoje.`;
-    } else if (negFuturo){
-      titulo = 'Alerta! tempestade à frente'; icone = 'wx-storm';
-      texto = `Seu saldo vai entrar no negativo em ${fmtBRL(-negFuturo.valor)} no dia ${fmtDateShort(negFuturo.data)}.`;
+    } else if (saldoHoje < limite){
+      titulo = 'Nublado: cautela com os gastos'; bgHoje = 'nub';
+      texto = `Saldo abaixo de ${fmtBRL(limite)} hoje.`;
     } else {
-      titulo = 'Sol e saldo em conta'; icone = 'wx-sun';
+      titulo = 'Sol e saldo em conta'; bgHoje = 'sol';
       texto = 'Nenhuma entrada ou saída hoje.';
     }
-    const tEl = $('#avTitulo');
-    tEl.textContent = titulo;
-    // o título tem que caber numa linha só: diminui a letra até caber (mínimo 14px)
-    tEl.style.fontSize = '';
-    requestAnimationFrame(() => {
-      let fs = parseFloat(getComputedStyle(tEl).fontSize) || 23;
-      while (tEl.scrollWidth > tEl.clientWidth + 1 && fs > 14){ fs -= 1; tEl.style.fontSize = fs + 'px'; }
-    });
+    $('#avTitulo').textContent = titulo;
     $('#avTexto').textContent = texto;
-    $('#avIcone').querySelector('use').setAttribute('href', '#' + (icone === 'wx-cloud-dark' ? 'wx-cloud' : icone));
-    // fundo do quadrão conforme o clima: sol, nublado ou tempestade (os outros ficam neutros)
-    el.classList.remove('av-sol', 'av-nub', 'av-tem');
-    if (titulo === 'Sol e saldo em conta') el.classList.add('av-sol');
-    else if (icone === 'wx-cloud-dark') el.classList.add('av-nub');
-    else if (icone === 'wx-storm') el.classList.add('av-tem');
+    setAvCard('#avCardHoje', '#avHoje', saldoHoje, bgHoje);
 
-    const wxHoje = faturas.length ? 'wx-rain' : (saldoHoje < getLimiteAlerta() ? 'wx-cloud' : 'wx-sun');
-    setAvBox('#avBoxHoje', '#avHoje', saldoHoje, wxHoje);
-    setAvBox('#avBoxProj', '#avProj', proj, proj < getLimiteAlerta() ? 'wx-cloud' : 'wx-sun');
+    // cartão do FIM DO MÊS
+    let tituloP, textoP, bgP;
+    if (negFuturo || proj < 0){
+      const n = negFuturo || { data:lastDay, valor:proj };
+      tituloP = 'Alerta! tempestade à frente'; bgP = 'tem';
+      textoP = `Negativo em ${fmtBRL(-n.valor)} no dia ${fmtDateShort(n.data)}.`;
+    } else if (proj < limite){
+      tituloP = 'Previsão: nublado'; bgP = 'nub';
+      textoP = `O saldo fica abaixo de ${fmtBRL(limite)} no fim do mês.`;
+    } else {
+      tituloP = 'Previsão: céu aberto'; bgP = 'sol';
+      textoP = 'Nenhuma tempestade até o fim do mês.';
+    }
+    $('#avTituloProj').textContent = tituloP;
+    $('#avTextoProj').textContent = textoP;
+    setAvCard('#avCardProj', '#avProj', proj, bgP);
   }
 
   function renderTiles(){

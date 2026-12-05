@@ -6,8 +6,9 @@
 <script>
   (function(){
     try{
-      var t = localStorage.getItem('mareTema');
-      document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+      // o app agora é só no modo claro (05/12/2026); o botão sol/lua virou a escolha do estilo do calendário
+      document.documentElement.setAttribute('data-theme', 'light');
+      if (localStorage.getItem('mareEstilo') === 'clima') document.documentElement.classList.add('estilo-clima');
     } catch(e){
       document.documentElement.setAttribute('data-theme', 'light');
     }
@@ -1021,6 +1022,71 @@
   /* na legenda a bandeirinha branca fica num quadradinho verde (igual a um dia), senão some no fundo branco */
   .cal-legend .flag-ico{ font-size:15px; box-sizing:border-box; padding:2px; border-radius:4px; background:var(--cal-ok-bg); filter:drop-shadow(0 0 0.5px rgba(0,0,0,0.4)); }
 
+
+  /* ---------- estilo do calendário: Clássico (verde/vermelho) ou Clima (céu azul, nublado,
+     tempestade + ícones). O app agora é só no modo claro (05/12/2026); o botão do topo que era
+     sol/lua virou a escolha do estilo. ---------- */
+  .estilo-seg .theme-seg-btn{ width:38px; height:34px; }
+  .estilo-mini{ display:grid; grid-template-columns:repeat(2,8px); gap:2px; }
+  .estilo-mini i{ width:8px; height:8px; border-radius:2px; display:block; }
+  .cal-cell .wx{ display:none; }
+  .leg-clima{ display:none !important; }
+  html.estilo-clima .leg-classico{ display:none !important; }
+  html.estilo-clima .leg-clima{ display:flex !important; }
+  html.estilo-clima .cal-cell.ok{ background:linear-gradient(165deg,#DDF2FF 0%,#B5E1FF 55%,#93D2FB 100%); }
+  html.estilo-clima .cal-cell.ok.nub{ background:radial-gradient(ellipse 60% 35% at 25% 30%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),radial-gradient(ellipse 55% 30% at 80% 65%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%),linear-gradient(170deg,#AEB9C4 0%,#8E9BA8 60%,#7A8794 100%); }
+  html.estilo-clima .cal-cell.negative{ background:radial-gradient(ellipse 60% 40% at 70% 30%,rgba(255,255,255,.18),rgba(255,255,255,0) 70%),linear-gradient(165deg,#E0663F 0%,#C8452A 70%,#A93A24 100%); }
+  html.estilo-clima .cal-cell.negative .daynum,
+  html.estilo-clima .cal-cell.negative .bal-preview,
+  html.estilo-clima .cal-cell.negative .pill{ color:#fff; }
+  html.estilo-clima .cal-cell .wx{
+    display:block; position:absolute; right:3px; bottom:3px; width:24px; height:24px; pointer-events:none;
+    filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3));
+  }
+  html.estilo-clima .cal-cell .pills, html.estilo-clima .cal-cell .cell-dots,
+  html.estilo-clima .cal-cell .bal-preview{ padding-right:24px; }
+  @media (max-width:480px){
+    html.estilo-clima .cal-cell .wx{ width:17px; height:17px; right:2px; bottom:2px; }
+    html.estilo-clima .cal-cell .cell-dots{ padding-right:17px; }
+  }
+  .leg-wx{ width:15px; height:15px; vertical-align:-3px; filter:drop-shadow(0 0 1px rgba(0,0,0,.35)); }
+  .swatch.sky{ background:linear-gradient(165deg,#DDF2FF 0%,#B5E1FF 55%,#93D2FB 100%); border:1px solid var(--border); }
+  .swatch.over{ background:radial-gradient(ellipse 60% 35% at 25% 30%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),radial-gradient(ellipse 55% 30% at 80% 65%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%),linear-gradient(170deg,#AEB9C4 0%,#8E9BA8 60%,#7A8794 100%); border:1px solid var(--border); }
+  .swatch.storm{ background:radial-gradient(ellipse 60% 40% at 70% 30%,rgba(255,255,255,.18),rgba(255,255,255,0) 70%),linear-gradient(165deg,#E0663F 0%,#C8452A 70%,#A93A24 100%); border:1px solid var(--border); }
+  html.estilo-clima .mini-cell.ok{ background:#B5E1FF; }
+  html.estilo-clima .mini-cell.ok.nub{ background:#A9B5C0; }
+  html.estilo-clima .mini-cell.negative{ background:#C8452A; color:#fff; }
+  @media (max-width:480px){
+    html.estilo-clima .mini-cell.ok .day-chip{ background:#B5E1FF; }
+    html.estilo-clima .mini-cell.ok.nub .day-chip{ background:#A9B5C0; }
+    html.estilo-clima .mini-cell.negative .day-chip{ background:#C8452A; color:#fff; }
+  }
+
+  /* ---------- aviso do dia (no lugar dos quadros de saldo): quadrão neutro com o aviso, e dentro
+     os dois quadradinhos de saldo com o fundo e o ícone do clima de cada um. Aparece nos dois
+     estilos (Clássico e Clima). ---------- */
+  .tile.balance-combo{ display:none !important; }
+  .aviso-dia{
+    background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow);
+    padding:16px; position:relative; min-width:0;
+  }
+  .aviso-dia[hidden]{ display:none; }
+  .aviso-dia .av-dia{ font-size:12.5px; color:#555; }
+  .aviso-dia .av-tt{ font-family:"Fraunces", Georgia, serif; font-weight:700; font-size:23px; line-height:1.1; margin:2px 0 4px; padding-right:84px; }
+  .aviso-dia .av-sub{ font-size:13.5px; line-height:1.35; color:#333; padding-right:84px; }
+  .aviso-dia .av-big{ position:absolute; right:12px; top:12px; width:70px; height:70px; filter:drop-shadow(0 1px 2px rgba(0,0,0,.2)); }
+  .aviso-dia .av-nums{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:12px; }
+  .av-box{ border-radius:12px; padding:9px 10px; position:relative; border:1px solid rgba(0,0,0,.06); min-width:0; }
+  .av-box.sky{ background:linear-gradient(165deg,#DDF2FF 0%,#B5E1FF 55%,#93D2FB 100%); }
+  .av-box.over{ background:radial-gradient(ellipse 48% 30% at 30% 52%,rgba(255,255,255,.6),rgba(255,255,255,.3) 45%,rgba(255,255,255,0) 80%),radial-gradient(ellipse 45% 30% at 78% 82%,rgba(255,255,255,.35),rgba(255,255,255,0) 70%),linear-gradient(170deg,#AEB9C4 0%,#8E9BA8 60%,#7A8794 100%); }
+  .av-box.storm{ background:radial-gradient(ellipse 60% 40% at 70% 30%,rgba(255,255,255,.18),rgba(255,255,255,0) 70%),linear-gradient(165deg,#E0663F 0%,#C8452A 70%,#A93A24 100%); }
+  .av-box .av-l{ font-size:11.5px; color:#1B241D; padding-right:30px; line-height:1.25; }
+  .av-box.storm .av-l{ color:#fff; }
+  .av-box .av-v{ font-family:"JetBrains Mono", ui-monospace, monospace; font-weight:700; font-size:clamp(14px, 4.2vw, 18px); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#1E9E2F; }
+  .av-box.storm .av-v{ color:#fff; }
+  .av-box .av-ico{ position:absolute; right:6px; top:6px; width:28px; height:28px; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3)); }
+  @media (min-width:700px){ .aviso-dia .av-nums{ max-width:640px; } }
+
   /* toast */
   .toast{
     position:fixed; bottom:calc(96px + env(safe-area-inset-bottom, 0px)); left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg);
@@ -1039,6 +1105,14 @@
 
 
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="wx-sun" viewBox="0 0 32 32"><circle cx="16" cy="16" r="6.5" fill="#F59300"/><g stroke="#F59300" stroke-width="2.4" stroke-linecap="round"><line x1="16" y1="3" x2="16" y2="6.5"/><line x1="16" y1="25.5" x2="16" y2="29"/><line x1="3" y1="16" x2="6.5" y2="16"/><line x1="25.5" y1="16" x2="29" y2="16"/><line x1="6.8" y1="6.8" x2="9.2" y2="9.2"/><line x1="22.8" y1="22.8" x2="25.2" y2="25.2"/><line x1="6.8" y1="25.2" x2="9.2" y2="22.8"/><line x1="22.8" y1="9.2" x2="25.2" y2="6.8"/></g></symbol>
+ <symbol id="wx-cloud" viewBox="0 0 32 32"><path d="M9 24h15a5.5 5.5 0 0 0 .6-11A7.5 7.5 0 0 0 10.2 12 6 6 0 0 0 9 24z" fill="#FFFFFF"/></symbol>
+ <symbol id="wx-cloud-dark" viewBox="0 0 32 32"><path d="M9 24h15a5.5 5.5 0 0 0 .6-11A7.5 7.5 0 0 0 10.2 12 6 6 0 0 0 9 24z" fill="#9AA8B3"/></symbol>
+ <symbol id="wx-rain" viewBox="0 0 32 32"><path d="M9 18h15a5.5 5.5 0 0 0 .6-11A7.5 7.5 0 0 0 10.2 6 6 6 0 0 0 9 18z" fill="#5F6E7C"/><g stroke="#1E5BFF" stroke-width="2.3" stroke-linecap="round"><line x1="11" y1="21" x2="9.5" y2="26"/><line x1="16.5" y1="21" x2="15" y2="26"/><line x1="22" y1="21" x2="20.5" y2="26"/></g></symbol>
+ <symbol id="wx-storm" viewBox="0 0 32 32"><path d="M9 17h15a5.5 5.5 0 0 0 .6-11A7.5 7.5 0 0 0 10.2 5 6 6 0 0 0 9 17z" fill="#4A5563"/><path d="M17 17l-4 7h4l-2 6 7-9h-4l2-4z" fill="#FFD60A"/></symbol>
+ <symbol id="wx-mix" viewBox="0 0 32 32"><g transform="translate(-3,-4)"><g stroke="#FFC107" stroke-width="2" stroke-linecap="round"><line x1="16" y1="4" x2="16" y2="7"/><line x1="5" y1="15" x2="8" y2="15"/><line x1="8.2" y1="7.2" x2="10.3" y2="9.3"/><line x1="23.8" y1="7.2" x2="21.7" y2="9.3"/></g><circle cx="16" cy="15" r="6.5" fill="#FFC107"/></g><path d="M10 26h14a5 5 0 0 0 .5-10A6.8 6.8 0 0 0 11.2 15 5.5 5.5 0 0 0 10 26z" fill="#C9D3DC"/></symbol>
+</defs></svg>
 <div class="shell" id="appShell" hidden>
 
   <div class="topbar">
@@ -1056,9 +1130,9 @@
            é dado financeiro nem precisa sincronizar entre aparelhos, por isso não passa pelo mesmo
            caminho de salvamento na nuvem do resto do Maré. Sem opção "Automático": não segue mais
            o tema do sistema, o padrão pra quem nunca escolheu é Claro. -->
-      <div class="theme-seg" id="themeSeg" role="group" aria-label="Tema do aplicativo">
-        <button type="button" class="theme-seg-btn" data-theme-opt="light" title="Claro" aria-label="Tema claro"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="1.5" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22.5"></line><line x1="4.2" y1="4.2" x2="6" y2="6"></line><line x1="18" y1="18" x2="19.8" y2="19.8"></line><line x1="1.5" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22.5" y2="12"></line><line x1="4.2" y1="19.8" x2="6" y2="18"></line><line x1="18" y1="6" x2="19.8" y2="4.2"></line></svg></button>
-        <button type="button" class="theme-seg-btn" data-theme-opt="dark" title="Escuro" aria-label="Tema escuro"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"></path></svg></button>
+      <div class="theme-seg estilo-seg" id="estiloSeg" role="group" aria-label="Estilo do calendário">
+        <button type="button" class="theme-seg-btn" data-estilo="classico" title="Clássico (verde e vermelho)" aria-label="Calendário clássico, verde e vermelho"><span class="estilo-mini" aria-hidden="true"><i style="background:#5bac68"></i><i style="background:#d96c43"></i><i style="background:#d96c43"></i><i style="background:#5bac68"></i></span></button>
+        <button type="button" class="theme-seg-btn" data-estilo="clima" title="Clima (previsão do tempo)" aria-label="Calendário com clima"><svg width="22" height="22" aria-hidden="true"><use href="#wx-sun"/></svg></button>
       </div>
       <button class="btn" id="toggleViewBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px;" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="14" x2="8.01" y2="14"></line><line x1="12" y1="14" x2="12.01" y2="14"></line><line x1="16" y1="14" x2="16.01" y2="14"></line><line x1="8" y1="18" x2="8.01" y2="18"></line><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>Visão anual</button>
     </div>
@@ -1082,6 +1156,18 @@
         <span class="val mono" id="tileAtual">R$ 0,00</span>
         <span class="lbl">Saldo na conta hoje <span class="lbl-nota">(mas atenção, parte pode estar comprometida)</span></span>
         <span class="sub" id="tileAtualSub">&nbsp;</span>
+      </div>
+    </div>
+    <!-- aviso do dia (pedido da Tabata, 05/12/2026): no lugar dos quadros de saldo — o quadro antigo
+         continua no HTML, escondido, só pra não quebrar o código que ainda escreve nele -->
+    <div class="aviso-dia" id="avisoDia">
+      <div class="av-dia" id="avDia"></div>
+      <div class="av-tt" id="avTitulo"></div>
+      <div class="av-sub" id="avTexto"></div>
+      <svg class="av-big" id="avIcone" aria-hidden="true"><use href="#wx-sun"/></svg>
+      <div class="av-nums">
+        <div class="av-box sky" id="avBoxHoje"><div class="av-l">Saldo na conta hoje</div><div class="av-v" id="avHoje">R$ 0,00</div><svg class="av-ico" aria-hidden="true"><use href="#wx-sun"/></svg></div>
+        <div class="av-box sky" id="avBoxProj"><div class="av-l">Saldo até o fim do mês (projeção)</div><div class="av-v" id="avProj">R$ 0,00</div><svg class="av-ico" aria-hidden="true"><use href="#wx-sun"/></svg></div>
       </div>
     </div>
     <!-- Visão anual: no lugar do saldo (que é um cálculo de referência pra HOJE, sem muito sentido
@@ -1114,8 +1200,12 @@
       </div>
       <div class="cal-grid" id="calGrid"></div>
       <div class="cal-legend" style="margin-top:14px; margin-bottom:0;">
-        <span class="leg-item"><i class="swatch ok"></i> saldo positivo</span>
-        <span class="leg-item"><i class="swatch negative"></i> fica sem dinheiro</span>
+        <span class="leg-item leg-classico"><i class="swatch ok"></i> saldo positivo</span>
+        <span class="leg-item leg-classico"><i class="swatch negative"></i> fica sem dinheiro</span>
+        <span class="leg-item leg-clima"><i class="swatch sky"></i><svg class="leg-wx"><use href="#wx-sun"/></svg> sol: tem saldo</span>
+        <span class="leg-item leg-clima"><i class="swatch over"></i><svg class="leg-wx"><use href="#wx-cloud"/></svg> nublado: menos de R$ 100</span>
+        <span class="leg-item leg-clima"><svg class="leg-wx"><use href="#wx-rain"/></svg> chuva: fatura</span>
+        <span class="leg-item leg-clima"><i class="swatch storm"></i><svg class="leg-wx"><use href="#wx-storm"/></svg> tempestade: negativo</span>
         <span class="leg-item"><i class="swatch past"></i> dia passado</span>
         <span class="leg-item"><svg class="flag-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="flag-pole" x="4" y="2.5" width="2" height="19" rx="1"/><path class="flag-cloth" d="M6 4h11.2a.8.8 0 0 1 .62 1.3L15.6 8.5l2.22 3.2a.8.8 0 0 1-.62 1.3H6z"/></svg> pagamento do cartão</span>
         <span class="leg-item"><i class="swatch card-purchase"></i> compra com cartão</span>
@@ -1146,8 +1236,11 @@
       <button class="nav-arrow" id="nextYear" aria-label="Próximo ano">&#8250;</button>
     </div>
     <div class="cal-legend">
-      <span class="leg-item"><i class="swatch ok"></i> saldo positivo</span>
-      <span class="leg-item"><i class="swatch negative"></i> fica sem dinheiro</span>
+      <span class="leg-item leg-classico"><i class="swatch ok"></i> saldo positivo</span>
+      <span class="leg-item leg-classico"><i class="swatch negative"></i> fica sem dinheiro</span>
+      <span class="leg-item leg-clima"><i class="swatch sky"></i> sol: tem saldo</span>
+      <span class="leg-item leg-clima"><i class="swatch over"></i> nublado: menos de R$ 100</span>
+      <span class="leg-item leg-clima"><i class="swatch storm"></i> tempestade: negativo</span>
       <span class="leg-item"><i class="swatch past"></i> dia passado</span>
     </div>
     <div class="year-grid" id="yearGrid"></div>
@@ -3144,6 +3237,97 @@
   }
 
 
+  /* ---------------- estilo do calendário (Clássico / Clima) ----------------
+     preferência de tela, fica só nesse aparelho (localStorage), igual era o tema claro/escuro */
+  const ESTILO_KEY = 'mareEstilo';
+  function getEstilo(){ try{ return localStorage.getItem(ESTILO_KEY) === 'clima' ? 'clima' : 'classico'; } catch(e){ return 'classico'; } }
+  function applyEstilo(est){
+    document.documentElement.classList.toggle('estilo-clima', est === 'clima');
+    document.querySelectorAll('#estiloSeg .theme-seg-btn').forEach(b => b.classList.toggle('active', b.dataset.estilo === est));
+  }
+  applyEstilo(getEstilo());
+  document.querySelectorAll('#estiloSeg .theme-seg-btn').forEach(b => b.addEventListener('click', () => {
+    try{ localStorage.setItem(ESTILO_KEY, b.dataset.estilo); } catch(e){}
+    applyEstilo(b.dataset.estilo);
+  }));
+
+  /* ---------------- aviso do dia ----------------
+     o "clima" de hoje, por ordem de importância: tempestade (saldo negativo hoje) > sol entre
+     nuvens (entra e sai no mesmo dia) > pancadas de fatura > céu aberto (só entra) > pancadas de
+     chuva (só sai) > nublado (saldo abaixo de R$ 100) > tempestade à frente (vai ficar negativo
+     nos próximos 60 dias) > céu limpo. Os quadradinhos mostram o clima de cada saldo. */
+  const DIAS_SEMANA = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  const MESES_MIN = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  function setAvBox(boxSel, valSel, valor, wx){
+    const box = $(boxSel);
+    const cls = valor < 0 ? 'storm' : ((wx === 'wx-cloud' || valor < 100) ? 'over' : 'sky');
+    box.className = 'av-box ' + cls;
+    $(valSel).textContent = valor < 0 ? '−' + fmtBRL(-valor) : fmtBRL(valor);
+    box.querySelector('.av-ico use').setAttribute('href', '#' + (valor < 0 ? 'wx-storm' : wx));
+  }
+  function renderAviso(){
+    const el = $('#avisoDia');
+    if (!el) return;
+    el.hidden = state.viewMode === 'year';
+    const hoje = todayISO;
+    const [yy, mm, dd] = hoje.split('-').map(Number);
+    const dt = new Date(yy, mm-1, dd);
+    $('#avDia').textContent = `Hoje, ${DIAS_SEMANA[dt.getDay()]}, ${dd} de ${MESES_MIN[mm-1]}`;
+
+    const occ = occurrencesOnDate(hoje);
+    let entra = 0, sai = 0;
+    for (const o of occ){
+      if (o.formaPagamento) continue;
+      if (o.tipo === 'entrada') entra += o.valor; else sai += o.valor;
+    }
+    const faturas = occ.filter(o => o.isInvoice && o.tipo === 'saida' && o.pendente > 0.005);
+    const nomesFat = faturas.map(o => { const c = getCardById(o.cardId); return c ? c.nome : o.desc.replace(/^Fatura\s*/, ''); });
+    const saldoHoje = saldoRealAt(hoje);
+    const lastDay = toISO(state.view.year, state.view.month, daysInMonth(state.view.year, state.view.month));
+    const proj = balanceAt(lastDay);
+
+    let negFuturo = null;
+    for (let i = 1; i <= 60; i++){
+      const d = addDays(hoje, i);
+      const b = balanceAt(d);
+      if (b < 0){ negFuturo = { data:d, valor:b }; break; }
+    }
+
+    let titulo, texto, icone;
+    if (saldoHoje < 0){
+      titulo = 'Tempestade à frente'; icone = 'wx-storm';
+      texto = `Seu saldo vai entrar no negativo em ${fmtBRL(-saldoHoje)} hoje.`;
+    } else if (entra > 0 && sai > 0){
+      titulo = 'Sol entre nuvens'; icone = 'wx-mix';
+      texto = `O sol aparece trazendo ${fmtBRL(entra)} de dinheiro, mas com previsão de nuvem ${faturas.length ? 'da fatura de' : 'de saídas de'} ${fmtBRL(sai)}.`;
+    } else if (faturas.length){
+      titulo = 'Pancadas de fatura'; icone = 'wx-rain';
+      texto = `A fatura do ${nomesFat.join(' e do ')} cai hoje.`;
+    } else if (entra > 0){
+      titulo = 'Céu aberto e sol'; icone = 'wx-sun';
+      texto = `Hoje entra ${fmtBRL(entra)}.`;
+    } else if (sai > 0){
+      titulo = 'Pancadas de chuva'; icone = 'wx-rain';
+      texto = `Hoje saem ${fmtBRL(sai)}.`;
+    } else if (saldoHoje < 100){
+      titulo = 'Tempo nublado'; icone = 'wx-cloud-dark';
+      texto = 'Seu saldo fica abaixo de R$ 100 hoje.';
+    } else if (negFuturo){
+      titulo = 'Tempestade à frente'; icone = 'wx-storm';
+      texto = `Seu saldo vai entrar no negativo em ${fmtBRL(-negFuturo.valor)} no dia ${fmtDateShort(negFuturo.data)}.`;
+    } else {
+      titulo = 'Céu limpo'; icone = 'wx-sun';
+      texto = 'Nenhuma entrada ou saída hoje.';
+    }
+    $('#avTitulo').textContent = titulo;
+    $('#avTexto').textContent = texto;
+    $('#avIcone').querySelector('use').setAttribute('href', '#' + icone);
+
+    const wxHoje = faturas.length ? 'wx-rain' : (saldoHoje < 100 ? 'wx-cloud' : 'wx-sun');
+    setAvBox('#avBoxHoje', '#avHoje', saldoHoje, wxHoje);
+    setAvBox('#avBoxProj', '#avProj', proj, proj < 100 ? 'wx-cloud' : 'wx-sun');
+  }
+
   function renderTiles(){
     const occ = occurrencesInMonth(state.view.year, state.view.month);
     let totalIn=0, totalOut=0;
@@ -3184,6 +3368,7 @@
 
     renderCartoesCicloList();
     renderAnoInOutTile();
+    renderAviso();
   }
 
   // lista principal do tile "Total gasto por cartão, por ciclo": uma linha por cartão, com o total
@@ -3374,6 +3559,7 @@
       const isPast = iso < state.dataBase;
       const bal = balanceAt(iso);
       cell.className = 'cal-cell ' + (isPast ? 'past' : (bal < 0 ? 'negative' : 'ok'));
+      if (!isPast && bal >= 0 && bal < 100) cell.classList.add('nub'); // "nublado" no estilo Clima
       if (iso === todayISO) cell.classList.add('today');
       if (iso === state.selectedDate) cell.classList.add('selected');
       cell.dataset.date = iso;
@@ -3452,6 +3638,13 @@
         balPrev.textContent = fmtBRL(bal);
         balPrev.title = `Saldo projetado em ${fmtDateFull(iso)}: ${fmtBRL(bal)} (saldo de referência + entradas − saídas até essa data)`;
         cell.appendChild(balPrev);
+      }
+
+      // ícone de clima (só aparece no estilo Clima, ver CSS): tempestade se fica negativo, chuva no
+      // dia de fatura, nuvem se o saldo fica abaixo de R$ 100, sol se tem saldo
+      if (!isPast){
+        const wxId = bal < 0 ? 'wx-storm' : (faturaPendenteHoje ? 'wx-rain' : (bal < 100 ? 'wx-cloud' : 'wx-sun'));
+        cell.insertAdjacentHTML('beforeend', `<svg class="wx" aria-hidden="true"><use href="#${wxId}"/></svg>`);
       }
 
       cell.addEventListener('click', () => { state.selectedDate = iso; renderAll(); });
@@ -4358,7 +4551,7 @@
         const isPast = iso < state.dataBase;
         const bal = balanceAt(iso);
         const cell = document.createElement('div');
-        cell.className = 'mini-cell ' + (isPast ? 'past' : (bal < 0 ? 'negative' : 'ok'));
+        cell.className = 'mini-cell ' + (isPast ? 'past' : (bal < 0 ? 'negative' : 'ok')) + (!isPast && bal >= 0 && bal < 100 ? ' nub' : '');
         if (iso === todayISO) cell.classList.add('today');
         const chip = document.createElement('span');
         chip.className = 'day-chip';
@@ -6294,11 +6487,7 @@
      do Maré. Não existe mais opção "Automático" (a pessoa pediu pra tirar) — o padrão pra quem
      nunca escolheu é Claro. */
   const THEME_KEY = 'mareTema';
-  function getThemePref(){
-    try{
-      return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
-    } catch(e){ return 'light'; }
-  }
+  function getThemePref(){ return 'light'; } // só modo claro agora
   function applyTheme(pref){
     document.documentElement.setAttribute('data-theme', pref === 'dark' ? 'dark' : 'light');
     document.querySelectorAll('#themeSeg .theme-seg-btn').forEach(b => {

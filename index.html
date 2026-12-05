@@ -1444,6 +1444,7 @@
       <div class="field" id="oneFormaPagamentoField">
         <label for="oneFormaPagamento">Forma de pagamento</label>
         <select id="oneFormaPagamento"></select>
+        <button type="button" class="btn small" id="oneAddCartaoBtn" style="align-self:flex-start; margin-top:2px;">+ Adicionar novo cartão</button>
         <p class="limite-hint" id="oneLimiteHint" hidden></p>
       </div>
       <div class="field" id="onePoupancaField">
@@ -5898,6 +5899,26 @@
     closeOverlay('#overlayCartao');
     renderAll();
   });
+
+  // "+ Adicionar novo cartão" dentro do pop-up de lançamento: abre o mesmo pop-up de "Novo cartão"
+  // da aba Cartão de crédito por cima do lançamento. Ao salvar, o cartão entra na lista (a aba de
+  // cartões já fica atualizada pelo renderAll do próprio salvamento) e já fica escolhido aqui.
+  let cartaoVindoDoLancamento = null; // quantos cartões existiam quando o pop-up foi aberto daqui
+  $('#oneAddCartaoBtn').addEventListener('click', () => {
+    cartaoVindoDoLancamento = state.cartoes.length;
+    openCartaoModal(null);
+  });
+  $('#cartaoForm').addEventListener('submit', () => {
+    if (cartaoVindoDoLancamento === null) return;
+    const antes = cartaoVindoDoLancamento;
+    cartaoVindoDoLancamento = null;
+    if ($('#overlayOne').hidden || state.cartoes.length <= antes) return;
+    const novo = state.cartoes[state.cartoes.length - 1];
+    populateFormaPagamentoSelect('#oneFormaPagamento', novo.id);
+    $('#oneFormaPagamento').dispatchEvent(new Event('change'));
+  });
+  // fechou o pop-up do cartão sem salvar: esquece que veio do lançamento
+  document.querySelectorAll('[data-close="overlayCartao"]').forEach(b => b.addEventListener('click', () => { cartaoVindoDoLancamento = null; }));
 
   $('#poupancaForm').addEventListener('submit', e=>{
     e.preventDefault();

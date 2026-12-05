@@ -55,7 +55,7 @@
        valores negativos, barrinhas, bolinhas de saída e botão "Atualizar cartão" #B7453C */
     --cal-negative-bg:#d96c43;
     --cal-dot-out:#a90909;
-    --proj-val-neg:#a90909;
+    --proj-val-neg:#F3F5EF; /* número da projeção negativa: tom claro nos dois modos; antes: #a90909 */
     --bc-bar-neg:#f70909;
     --atual-val-neg:#c20a0a;
     --update-card-bg:#F28D82;
@@ -86,7 +86,7 @@
       --tile-balance-bg:#F3F5EF;
       --atual-text-color:#000000;
       --proj-val-pos:#000000;
-      --proj-val-neg:#F3F5EF; /* valor negativo da projeção no escuro: tom claro; antes: #a90909 */ --proj-neg-text:#F3F5EF;
+      --proj-val-neg:#F3F5EF; /* valor negativo da projeção no escuro: tom claro; antes: #a90909 */
       --bc-bar-neg:#f70909; --update-card-bg:#4A0A0A; /* botão "Atualizar cartão" no escuro; antes: #F28D82 */
       --atual-val-neg:#c20a0a;
       --atual-val-pos:#41961d;
@@ -116,7 +116,7 @@
     --tile-balance-bg:#F3F5EF;
     --atual-text-color:#000000;
     --proj-val-pos:#000000;
-    --proj-val-neg:#F3F5EF; /* valor negativo da projeção no escuro: tom claro; antes: #a90909 */ --proj-neg-text:#F3F5EF;
+    --proj-val-neg:#F3F5EF; /* valor negativo da projeção no escuro: tom claro; antes: #a90909 */
     --bc-bar-neg:#f70909; --update-card-bg:#4A0A0A; /* botão "Atualizar cartão" no escuro; antes: #F28D82 */
     --atual-val-neg:#c20a0a;
     --atual-val-pos:#41961d;
@@ -989,8 +989,6 @@
   .cal-cell.today:not(.past):not(.negative) .daynum{ color:var(--on-ok, var(--ink)); }
   .cal-cell:not(.past):not(.negative):not(.empty) .pill.in{ color:var(--on-ok-in, var(--cal-dot-in, var(--income))); }
   .bc-half.projetado .lbl, .bc-half.projetado .sub{ color:var(--on-ok, var(--ink)); }
-  /* modo escuro: quando a projeção fica negativa (fundo laranja), o texto também fica no tom claro */
-  .bc-half.projetado.neg .lbl, .bc-half.projetado.neg .sub{ color:var(--proj-neg-text, var(--on-ok, var(--ink))); }
   .mini-cell:not(.past):not(.negative):not(.empty){ color:var(--on-ok, var(--ink)); }
 
   /* toast */
@@ -1310,6 +1308,11 @@
       <div id="cartoesPageList"></div>
     </div>
     <button class="btn primary nm-add-btn" id="addCartaoBtn" type="button">+ Novo cartão</button>
+    <!-- mesmo quadro da tela inicial (pedido da Tabata): total de cada cartão no ciclo atual e no próximo -->
+    <div class="card">
+      <span class="cartoes-titulo">Total gasto por cartão, por ciclo <span class="cartoes-titulo-note">(clique aqui)</span></span>
+      <div class="cartoes-ciclo-wrap" id="cartoesCicloWrapPage"></div>
+    </div>
   </div>
 
   <!-- Poupança: dinheiro "guardado" fora do saldo principal — sai da conta como se fosse uma saída,
@@ -3140,8 +3143,8 @@
   // lista principal do tile "Total gasto por cartão, por ciclo": uma linha por cartão, com o total
   // do ciclo atual (o que vai fechar/ser cobrado em breve) e do próximo ciclo (o que a pessoa já
   // gastou mas só vai aparecer na fatura seguinte) — clicar numa linha abre o detalhe daquele cartão
-  function renderCartoesCicloList(){
-    const wrap = $('#cartoesCicloWrap');
+  function renderCartoesCicloList(wrapSel){
+    const wrap = $(wrapSel || '#cartoesCicloWrap');
     wrap.innerHTML = '';
     if (state.cartoes.length===0){
       wrap.innerHTML = '<div class="empty-hint" style="color:var(--ink-muted); font-size:13.5px;">Nenhum cartão cadastrado ainda.</div>';
@@ -4141,6 +4144,7 @@
   }
 
   function renderCartoesPage(){
+    renderCartoesCicloList('#cartoesCicloWrapPage');
     const wrap = $('#cartoesPageList');
     wrap.innerHTML = '';
     if (state.cartoes.length===0){
